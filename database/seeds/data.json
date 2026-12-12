@@ -1,0 +1,266 @@
+{
+  "categories": [
+    { "name": "Mammals", "description": "Warm-blooded vertebrates that nurse their young with milk and typically have fur or hair." },
+    { "name": "Birds", "description": "Feathered, egg-laying vertebrates, most of which can fly." },
+    { "name": "Reptiles", "description": "Cold-blooded, scaly vertebrates such as snakes, lizards and turtles." },
+    { "name": "Amphibians", "description": "Vertebrates that begin life in water and typically move to land as adults, such as frogs." },
+    { "name": "Fish", "description": "Gill-breathing aquatic vertebrates, from coral reef dwellers to open-ocean predators." }
+  ],
+  "animals": [
+    {
+      "commonName": "Bengal Tiger",
+      "scientificName": "Panthera tigris tigris",
+      "slug": "bengal-tiger",
+      "category": "Mammals",
+      "description": "The Bengal tiger is the most numerous tiger subspecies and one of the largest living cats. Its orange coat with bold black stripes provides camouflage in tall grass and dappled forest light. Each tiger's stripe pattern is unique, much like a human fingerprint.",
+      "habitat": "Tropical and subtropical forests, mangrove swamps, tall grasslands and scrub.",
+      "geographicDistribution": "India, Bangladesh, Nepal and Bhutan, including the Sundarbans mangrove delta.",
+      "diet": "Carnivore. Hunts deer, wild boar and gaur, and occasionally smaller prey.",
+      "averageLifespan": "10–15 years in the wild",
+      "conservationStatus": "Endangered",
+      "interestingFacts": [
+        "A tiger can eat up to 40 kg of meat in a single meal.",
+        "Unlike most cats, tigers are strong swimmers and often cool off in water.",
+        "Tiger stripes are on the skin as well as the fur."
+      ]
+    },
+    {
+      "commonName": "African Elephant",
+      "scientificName": "Loxodonta africana",
+      "slug": "african-elephant",
+      "category": "Mammals",
+      "description": "The African savanna elephant is the largest living land animal. Its large ears help release body heat, and its trunk combines a nose, hand and drinking straw in one remarkable organ. Elephants live in close-knit herds led by an experienced matriarch.",
+      "habitat": "Savannas, grasslands, open woodlands and semi-arid regions.",
+      "geographicDistribution": "Sub-Saharan Africa, with major populations in Botswana, Tanzania, Kenya and Zimbabwe.",
+      "diet": "Herbivore. Eats grasses, leaves, bark, roots and fruit, up to about 150 kg per day.",
+      "averageLifespan": "60–70 years",
+      "conservationStatus": "Endangered",
+      "interestingFacts": [
+        "Elephants can communicate over long distances using low-frequency rumbles.",
+        "An elephant's trunk contains tens of thousands of muscle units.",
+        "Herds are led by the oldest female, who remembers water sources across vast ranges."
+      ]
+    },
+    {
+      "commonName": "Giant Panda",
+      "scientificName": "Ailuropoda melanoleuca",
+      "slug": "giant-panda",
+      "category": "Mammals",
+      "description": "The giant panda is a bear recognised by its black-and-white coat. Although it belongs to the order Carnivora, almost its entire diet is bamboo. Conservation work in China has helped its status improve in recent years.",
+      "habitat": "Cool, moist bamboo forests in mountainous regions at 1,200–3,400 metres.",
+      "geographicDistribution": "Mountain ranges of central China in Sichuan, Shaanxi and Gansu provinces.",
+      "diet": "Almost exclusively bamboo, around 12–38 kg per day, plus occasional small animals and eggs.",
+      "averageLifespan": "About 20 years in the wild",
+      "conservationStatus": "Vulnerable",
+      "interestingFacts": [
+        "Pandas spend 10–16 hours every day eating.",
+        "A pseudo-thumb, an enlarged wrist bone, helps them grip bamboo.",
+        "Newborn pandas are about 1/900th the size of their mother."
+      ]
+    },
+    {
+      "commonName": "Red Fox",
+      "scientificName": "Vulpes vulpes",
+      "slug": "red-fox",
+      "category": "Mammals",
+      "description": "The red fox is the most widespread wild canid in the world. Slender and agile, it has a rust-coloured coat, white chest and bushy, white-tipped tail. It adapts readily to forests, farmland and even cities.",
+      "habitat": "Forests, grasslands, farmland, mountains, deserts and urban areas.",
+      "geographicDistribution": "Throughout the Northern Hemisphere, and introduced to Australia.",
+      "diet": "Omnivore. Eats rodents, rabbits, birds, insects, fruit and berries.",
+      "averageLifespan": "2–5 years in the wild",
+      "conservationStatus": "Least Concern",
+      "interestingFacts": [
+        "Red foxes can hear a mouse squeaking from about 100 metres away.",
+        "They hunt mice with a distinctive high pounce, diving nose-first into grass or snow.",
+        "A fox's tail, called a brush, helps with balance and keeps it warm while sleeping."
+      ]
+    },
+    {
+      "commonName": "Snow Leopard",
+      "scientificName": "Panthera uncia",
+      "slug": "snow-leopard",
+      "category": "Mammals",
+      "description": "The snow leopard is an elusive big cat of the high mountains of Central and South Asia. Its thick smoky-grey coat with dark rosettes blends into rocky slopes, earning it the nickname 'ghost of the mountains'.",
+      "habitat": "Rugged alpine and subalpine mountains, typically 3,000–4,500 metres above sea level.",
+      "geographicDistribution": "The Himalayas, Altai, Tien Shan and other ranges across 12 countries in Central and South Asia.",
+      "diet": "Carnivore. Hunts blue sheep, ibex, marmots and hares.",
+      "averageLifespan": "15–18 years in the wild",
+      "conservationStatus": "Vulnerable",
+      "interestingFacts": [
+        "Its tail, almost as long as its body, helps with balance and wraps around it like a scarf for warmth.",
+        "It can leap up to 15 metres in a single bound.",
+        "Snow leopards cannot roar; they chuff, mew and growl."
+      ]
+    },
+    {
+      "commonName": "Indian Peafowl",
+      "scientificName": "Pavo cristatus",
+      "slug": "indian-peacock",
+      "category": "Birds",
+      "description": "The Indian peafowl is known for the male's spectacular train of iridescent tail feathers, which he fans out in courtship displays. The male is called a peacock and the female a peahen. It is the national bird of India.",
+      "habitat": "Open forests, farmland edges, scrub and areas near water.",
+      "geographicDistribution": "The Indian subcontinent, including India, Sri Lanka, Nepal and Pakistan; introduced elsewhere.",
+      "diet": "Omnivore. Eats seeds, insects, small reptiles, fruit and flower petals.",
+      "averageLifespan": "15–20 years",
+      "conservationStatus": "Least Concern",
+      "interestingFacts": [
+        "A peacock's train can have 150 or more elongated feathers with eye-like markings.",
+        "The shimmering colours come from microscopic structures in the feathers, not pigment.",
+        "Peafowl roost in trees at night to stay safe from predators."
+      ]
+    },
+    {
+      "commonName": "Bald Eagle",
+      "scientificName": "Haliaeetus leucocephalus",
+      "slug": "bald-eagle",
+      "category": "Birds",
+      "description": "The bald eagle is a large bird of prey with a white head and tail, dark brown body and powerful yellow beak. It is the national bird of the United States and has recovered strongly after near-extinction in the 20th century.",
+      "habitat": "Coasts, lakes, rivers and wetlands with tall trees for nesting.",
+      "geographicDistribution": "North America, from Alaska and Canada to northern Mexico.",
+      "diet": "Carnivore. Mainly fish, but also waterfowl, small mammals and carrion.",
+      "averageLifespan": "20 years or more in the wild",
+      "conservationStatus": "Least Concern",
+      "interestingFacts": [
+        "Bald eagle nests can weigh over a tonne after years of additions.",
+        "Their eyesight is several times sharper than a human's.",
+        "The name 'bald' comes from an old meaning of 'white-headed', not hairless."
+      ]
+    },
+    {
+      "commonName": "Greater Flamingo",
+      "scientificName": "Phoenicopterus roseus",
+      "slug": "flamingo",
+      "category": "Birds",
+      "description": "The greater flamingo is the largest and most widespread flamingo species. Its pink colour comes from carotenoid pigments in the algae and tiny crustaceans it eats. Flamingos gather in huge, noisy colonies.",
+      "habitat": "Shallow saline lagoons, estuaries, mudflats and salt pans.",
+      "geographicDistribution": "Africa, southern Europe, the Middle East and South Asia.",
+      "diet": "Filter feeder. Strains algae, brine shrimp, insect larvae and small molluscs from the water.",
+      "averageLifespan": "20–30 years in the wild",
+      "conservationStatus": "Least Concern",
+      "interestingFacts": [
+        "Flamingos often rest standing on one leg, which may help conserve body heat.",
+        "Chicks are born grey or white and turn pink as they feed.",
+        "Both parents feed their chick a nutrient-rich 'crop milk'."
+      ]
+    },
+    {
+      "commonName": "King Cobra",
+      "scientificName": "Ophiophagus hannah",
+      "slug": "king-cobra",
+      "category": "Reptiles",
+      "description": "The king cobra is the world's longest venomous snake, reaching up to about 5.5 metres. It can raise the front part of its body and spread a narrow hood when threatened. Unusually, it builds a nest for its eggs.",
+      "habitat": "Dense highland forests, bamboo thickets, mangroves and nearby streams.",
+      "geographicDistribution": "India, Southeast Asia and southern China.",
+      "diet": "Carnivore. Feeds mainly on other snakes, including rat snakes and pythons.",
+      "averageLifespan": "About 20 years",
+      "conservationStatus": "Vulnerable",
+      "interestingFacts": [
+        "Its scientific name means 'snake eater'.",
+        "The female is the only snake to build a nest and guard her eggs.",
+        "A king cobra can lift roughly a third of its body off the ground while still moving forward."
+      ]
+    },
+    {
+      "commonName": "Green Sea Turtle",
+      "scientificName": "Chelonia mydas",
+      "slug": "green-sea-turtle",
+      "category": "Reptiles",
+      "description": "The green sea turtle is a large marine turtle named for the greenish colour of its fat, a result of its plant-based diet. Females return to the beaches where they hatched to lay their own eggs, often after travelling thousands of kilometres.",
+      "habitat": "Tropical and subtropical coastal waters, seagrass beds, coral reefs and nesting beaches.",
+      "geographicDistribution": "Warm oceans worldwide, including the Atlantic, Pacific and Indian Oceans.",
+      "diet": "Juveniles eat invertebrates; adults are herbivores feeding on seagrass and algae.",
+      "averageLifespan": "70 years or more",
+      "conservationStatus": "Endangered",
+      "interestingFacts": [
+        "Green sea turtles can hold their breath for several hours while resting.",
+        "They navigate back to their birth beach, probably using the Earth's magnetic field.",
+        "Grazing keeps seagrass beds healthy and productive."
+      ]
+    },
+    {
+      "commonName": "Komodo Dragon",
+      "scientificName": "Varanus komodoensis",
+      "slug": "komodo-dragon",
+      "category": "Reptiles",
+      "description": "The Komodo dragon is the largest living lizard, growing up to about 3 metres long. It is a top predator on a handful of Indonesian islands, using keen smell, strong claws and a venomous bite to take down large prey.",
+      "habitat": "Tropical savanna, dry forest and rocky hillsides.",
+      "geographicDistribution": "Indonesia's Komodo, Rinca, Flores and Gili Motang islands.",
+      "diet": "Carnivore. Eats deer, wild pigs, water buffalo and carrion.",
+      "averageLifespan": "About 30 years",
+      "conservationStatus": "Endangered",
+      "interestingFacts": [
+        "It can detect carrion from several kilometres away using its forked tongue.",
+        "Komodo dragons can eat up to 80% of their body weight in one meal.",
+        "Hatchlings live in trees to avoid being eaten by adults."
+      ]
+    },
+    {
+      "commonName": "Red-Eyed Tree Frog",
+      "scientificName": "Agalychnis callidryas",
+      "slug": "red-eyed-tree-frog",
+      "category": "Amphibians",
+      "description": "The red-eyed tree frog is famous for its bulging red eyes, bright green body and blue-and-yellow flanks. During the day it sleeps tucked flat against a leaf, hiding its bright colours, and becomes active at night.",
+      "habitat": "Lowland rainforests, usually near ponds and rivers.",
+      "geographicDistribution": "Central America, from southern Mexico to Panama, and northern Colombia.",
+      "diet": "Insectivore. Eats crickets, moths, flies and other insects.",
+      "averageLifespan": "5 years in the wild",
+      "conservationStatus": "Least Concern",
+      "interestingFacts": [
+        "Startling a predator with a sudden flash of red eyes gives the frog time to escape.",
+        "Eggs laid on leaves can hatch early to drop into the water if they sense danger.",
+        "Sticky toe pads let it climb smooth leaves and branches."
+      ]
+    },
+    {
+      "commonName": "Golden Poison Dart Frog",
+      "scientificName": "Phyllobates terribilis",
+      "slug": "poison-dart-frog",
+      "category": "Amphibians",
+      "description": "The golden poison frog is a small, brilliantly coloured frog from the Colombian rainforest and one of the most toxic animals on Earth. Its bright colour warns predators to stay away. Its toxicity comes from the insects it eats in the wild.",
+      "habitat": "Humid lowland rainforest floor, near streams.",
+      "geographicDistribution": "A small area of Pacific coastal Colombia.",
+      "diet": "Insectivore. Eats ants, beetles and other small invertebrates.",
+      "averageLifespan": "5–10 years",
+      "conservationStatus": "Endangered",
+      "interestingFacts": [
+        "A single frog carries enough toxin to be lethal to large animals.",
+        "Frogs raised in captivity on a different diet do not become poisonous.",
+        "Local Emberá people have used the toxin on blowgun darts for hunting."
+      ]
+    },
+    {
+      "commonName": "Great White Shark",
+      "scientificName": "Carcharodon carcharias",
+      "slug": "great-white-shark",
+      "category": "Fish",
+      "description": "The great white shark is the largest predatory fish in the ocean, reaching about 6 metres. It has a torpedo-shaped body, a white underside and rows of serrated teeth that are continuously replaced. It plays a key role in keeping marine ecosystems balanced.",
+      "habitat": "Coastal and offshore waters of temperate seas, from the surface to depths over 1,000 metres.",
+      "geographicDistribution": "Cool and temperate oceans worldwide, including South Africa, Australia, California and the Mediterranean.",
+      "diet": "Carnivore. Feeds on seals, sea lions, fish, rays and carcasses of whales.",
+      "averageLifespan": "About 70 years",
+      "conservationStatus": "Vulnerable",
+      "interestingFacts": [
+        "Great whites have an exceptional sense of smell and can detect tiny traces of blood in the water.",
+        "Some individuals migrate across entire ocean basins.",
+        "They can breach completely out of the water when attacking prey from below."
+      ]
+    },
+    {
+      "commonName": "Clownfish",
+      "scientificName": "Amphiprion ocellaris",
+      "slug": "clownfish",
+      "category": "Fish",
+      "description": "The ocellaris clownfish is a small, bright orange reef fish with three white bands. It lives among the tentacles of sea anemones, protected by a mucus coating that shields it from the anemone's sting. In return, it cleans and defends its host.",
+      "habitat": "Warm, shallow coral reefs and lagoons, living within host sea anemones.",
+      "geographicDistribution": "Indo-Pacific, including northern Australia, Southeast Asia and Japan.",
+      "diet": "Omnivore. Eats algae, plankton and small crustaceans, and scraps from the anemone.",
+      "averageLifespan": "6–10 years in the wild",
+      "conservationStatus": "Least Concern",
+      "interestingFacts": [
+        "All clownfish are born male; the dominant one in a group can become female.",
+        "A pair of clownfish will defend their anemone aggressively.",
+        "They make popping and clicking sounds to communicate."
+      ]
+    }
+  ]
+}

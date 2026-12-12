@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="King Cobra illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3ecc9"/>
+      <stop offset="1" stop-color="#bcd08a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="930" cy="220" r="90" fill="#a8742c" opacity=".85"/>
+  <path d="M0 520 Q200 380 420 500 T800 470 T1200 520 V800 H0Z" fill="#7d9b55"/>
+  <path d="M0 620 Q260 520 520 610 T1200 600 V800 H0Z" fill="#3f5a2b"/>
+  <rect y="650" width="1200" height="150" fill="#1f2a22" opacity=".72"/>
+  <text x="60" y="725" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" fill="#ffffff">King Cobra</text>
+  <text x="60" y="768" font-family="system-ui, Arial, sans-serif" font-size="26" font-style="italic" fill="#e6ecd9">Ophiophagus hannah</text>
+  <text x="1140" y="768" text-anchor="end" font-family="system-ui, Arial, sans-serif" font-size="22" fill="#cdd6c0">FaunTrail · Illustration</text>
+</svg>

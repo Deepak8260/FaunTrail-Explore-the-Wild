@@ -1,13 +1,26 @@
 # Local Development
 
 ## Prerequisites
-Node.js 20+ and npm. Docker (from Phase 02).
+Node.js 20+, npm, and Docker Desktop (running).
 
 ## Setup
 ```bash
-cd backend && cp .env.example .env && npm install
+./scripts/setup-env.sh          # creates .env and backend/.env with generated local credentials
+cd backend && npm install
 cd ../frontend && cp .env.example .env && npm install
 ```
+
+## Start the data layer (PostgreSQL + RustFS)
+```bash
+docker compose up -d            # starts postgres + storage, then a one-shot bucket initialiser
+docker compose ps -a            # postgres and storage should be "healthy"; storage-init "Exited (0)"
+cd backend && npm run db:setup  # runs migrations, then seeds animals and images
+```
+Re-running `npm run migrate` or `npm run seed` is safe. Data persists in Docker volumes across restarts.
+`docker compose down` keeps data; `docker compose down -v` **deletes** all local data.
+
+Storage console: http://localhost:9001 (log in with `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` from `.env`).
+Open an animal image directly: http://localhost:9000/fauntrail-assets/animals/bengal-tiger/primary.svg
 
 ## Run
 ```bash
@@ -22,6 +35,12 @@ cd frontend && npm run dev    # http://localhost:5173
 | backend | `npm test` / `npm run lint` | Tests / lint |
 | frontend | `npm run dev` / `build` / `preview` | Dev / build / preview |
 | frontend | `npm test` / `npm run lint` | Tests / lint |
+| backend | `npm run migrate` | Apply pending migrations |
+| backend | `npm run seed` | Seed categories, animals and images (idempotent) |
+| backend | `npm run db:setup` | migrate + seed |
+| root | `scripts/build-schema.sh` | Regenerate `database/schema.sql` from migrations |
+| root | `scripts/check-schema.sh` | Verify `schema.sql` matches the migrated database |
+| root | `node scripts/generate-placeholder-images.mjs` | Regenerate placeholder SVGs |
 
 ## Check it works
 ```bash

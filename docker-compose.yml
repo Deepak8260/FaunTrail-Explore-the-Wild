@@ -1,2 +1,64 @@
-# Local infrastructure (PostgreSQL, MinIO) is added in Phase 02.
-services: {}
+# Local infrastructure for FaunTrail: PostgreSQL + S3-compatible object storage (RustFS).
+# Frontend and backend run on the host, not in Docker.
+name: fauntrail
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fauntrail-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fauntrail}
+      POSTGRES_USER: ${POSTGRES_USER:-fauntrail}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - fauntrail_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  storage:
+    image: rustfs/rustfs:latest
+    container_name: fauntrail-storage
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY_ID:?Set STORAGE_ACCESS_KEY_ID in .env}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_ACCESS_KEY:?Set STORAGE_SECRET_ACCESS_KEY in .env}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:9000:9000"   # S3 API
+      - "127.0.0.1:9001:9001"   # Web console
+    volumes:
+      - fauntrail_storage_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot: waits for storage, creates the bucket, applies CORS and the animal-asset read policy, then exits.
+  storage-init:
+    image: amazon/aws-cli:latest
+    container_name: fauntrail-storage-init
+    depends_on:
+      storage:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY}
+      AWS_DEFAULT_REGION: us-east-1
+      BUCKET: ${STORAGE_BUCKET:-fauntrail-assets}
+      CORS_ORIGIN: ${STORAGE_CORS_ORIGIN:-http://localhost:5173}
+      ENDPOINT: http://storage:9000
+    volumes:
+      - ./infrastructure/storage/init-bucket.sh:/init-bucket.sh:ro
+    entrypoint: ["/bin/sh", "/init-bucket.sh"]
+
+volumes:
+  fauntrail_postgres_data:
+  fauntrail_storage_data:
