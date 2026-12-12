@@ -53,3 +53,17 @@ Names are fixed; values come from `.env` files (never committed).
 | `STORAGE_FORCE_PATH_STYLE` | `true` locally; `false` for S3 |
 | `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | Generated locally; **empty in AWS** (EC2 instance role is used) |
 | `STORAGE_PUBLIC_BASE_URL` | `http://localhost:9000/fauntrail-assets` locally; the CloudFront domain in AWS |
+
+## Backend storage permissions (for the AWS phase)
+The backend uses the EC2 **instance role** (no static keys; the app refuses `STORAGE_PROVIDER=s3` with keys). Presigned URLs carry the role's permissions, so the role needs exactly:
+
+| Action | Resource | Why |
+|---|---|---|
+| `s3:PutObject` | `arn:aws:s3:::<bucket>/observations/user-submissions/*` | the browser's presigned upload |
+| `s3:GetObject` | `arn:aws:s3:::<bucket>/observations/user-submissions/*` | verification (HEAD, first bytes) and private photo URLs |
+| `s3:DeleteObject` | `arn:aws:s3:::<bucket>/observations/user-submissions/*` | removing rejected uploads and cleanup |
+| `s3:ListBucket` | `arn:aws:s3:::<bucket>` with prefix `observations/user-submissions/` | the cleanup job only |
+
+Nothing in this role touches `animals/`; animal images are loaded by the seed or an engineer, and delivered through CloudFront. The bucket needs a CORS rule allowing `PUT` from the production site origin (like the local rule for `http://localhost:5173`). Signed Content-Type/Content-Length enforcement is verified on RustFS and must be re-verified on S3.
+
+Upload settings (all optional): `UPLOAD_MAX_BYTES`, `UPLOAD_URL_TTL_SECONDS`, `UPLOAD_INTENT_TTL_MINUTES`, `UPLOAD_MAX_PENDING_PER_USER`, `PRIVATE_READ_URL_TTL_SECONDS`, `RATE_LIMIT_UPLOAD_MAX`.

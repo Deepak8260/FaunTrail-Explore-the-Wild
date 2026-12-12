@@ -21,10 +21,18 @@ const schema = z.object({
   COOKIE_SECURE: z.enum(['true', 'false']).optional(),
   COOKIE_SAMESITE: z.enum(['strict', 'lax', 'none']).default('strict'),
 
+  // --- Uploads and private images ---
+  UPLOAD_MAX_BYTES: z.coerce.number().int().min(1024).max(25 * 1024 * 1024).default(5 * 1024 * 1024),
+  UPLOAD_URL_TTL_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
+  UPLOAD_INTENT_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
+  UPLOAD_MAX_PENDING_PER_USER: int(20),
+  PRIVATE_READ_URL_TTL_SECONDS: z.coerce.number().int().min(1).max(3600).default(300),
+
   // --- Rate limiting (per client IP, in-memory) ---
   RATE_LIMIT_WINDOW_MINUTES: int(15),
   RATE_LIMIT_GENERAL_MAX: int(300),
   RATE_LIMIT_AUTH_MAX: int(20),
+  RATE_LIMIT_UPLOAD_MAX: int(30),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -74,5 +82,15 @@ export const config = Object.freeze({
     windowMs: env.RATE_LIMIT_WINDOW_MINUTES * 60 * 1000,
     generalMax: env.RATE_LIMIT_GENERAL_MAX,
     authMax: env.RATE_LIMIT_AUTH_MAX,
+    uploadMax: env.RATE_LIMIT_UPLOAD_MAX,
+  }),
+  uploads: Object.freeze({
+    maxBytes: env.UPLOAD_MAX_BYTES,
+    urlTtlSeconds: env.UPLOAD_URL_TTL_SECONDS,
+    intentTtlMs: env.UPLOAD_INTENT_TTL_MINUTES * 60 * 1000,
+    maxPendingPerUser: env.UPLOAD_MAX_PENDING_PER_USER,
+    maxImagesPerObservation: 5,
+    privateReadTtlSeconds: env.PRIVATE_READ_URL_TTL_SECONDS,
+    allowedContentTypes: Object.freeze({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }),
   }),
 });

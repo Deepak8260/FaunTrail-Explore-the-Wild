@@ -1,5 +1,5 @@
 import { getPool } from '../database/pool.js';
-import { animalImageUrl } from '../services/storage.js';
+import { animalImageUrl } from '../services/storageService.js';
 
 // ---- snake_case (database) -> camelCase (API) mapping layer ----
 

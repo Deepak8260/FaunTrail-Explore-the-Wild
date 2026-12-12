@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getPool, closePool } from './pool.js';
 import { getStorageConfig } from '../config/storage.js';
-import { putObject } from '../services/storage.js';
+import { putObject } from '../services/storageService.js';
 
 const SEEDS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../database/seeds');
 const ATTRIBUTION = 'Original FaunTrail placeholder illustration (no third-party licence).';

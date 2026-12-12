@@ -12,8 +12,9 @@ Image bytes are never stored in PostgreSQL, only `bucket_name` and `object_key` 
 | `users` | Accounts | email unique case-insensitively (`lower(email)` index); `role` is `user` or `admin` |
 | `favourites` | User ↔ animal | unique `(user_id, animal_id)` |
 | `observations` | Sightings | `status` is `pending` (default), `approved` or `rejected`; `reviewed_by` nullable FK |
-| `observation_images` | Image references per observation | unique `(observation_id, object_key)` |
+| `observation_images` | Image references per observation | unique `(observation_id, object_key)`; `upload_intent_id` is UNIQUE, so one verified upload attaches once; also stores `content_type`, `size_bytes` |
 | `refresh_tokens` | Server-side sessions | stores only the SHA-256 hash of the refresh token; `revoked_at`, `expires_at`; cascades with the user |
+| `upload_intents` | Every presigned upload | `public_id` (random UUID shown to the browser); server-generated unique `object_key`; `status` pending / completed / rejected; `etag` fingerprint saved at verification; expires |
 | `schema_migrations` | Applied migrations | created by the runner, not part of `schema.sql` |
 
 Deleting a user removes their favourites and observations (cascade). Deleting an animal removes its images and favourites. A category cannot be deleted while animals use it. `updated_at` is maintained by a trigger.
@@ -28,6 +29,8 @@ Deleting a user removes their favourites and observations (cascade). Deleting an
 | `005_create_observations.sql` | `observations` |
 | `006_create_observation_images.sql` | `observation_images` |
 | `007_create_refresh_tokens.sql` | `refresh_tokens` |
+| `008_create_upload_intents.sql` | `upload_intents`; extra columns on `observation_images` |
+| `009_add_upload_intent_etag.sql` | `upload_intents.etag` |
 
 The runner (`backend/src/database/migrate.js`) applies files in numeric order, each in its own transaction, records them in `schema_migrations`, skips applied ones, takes an advisory lock so two runners cannot collide, and stops at the first failure (that migration is rolled back; later ones are not run). Never edit an applied migration; add a new numbered file.
 

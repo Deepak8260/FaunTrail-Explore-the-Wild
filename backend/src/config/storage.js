@@ -25,6 +25,10 @@ export function getStorageConfig() {
   if (e.STORAGE_PROVIDER === 'local' && (!e.STORAGE_ENDPOINT || !hasKeys)) {
     throw new Error('Local storage requires STORAGE_ENDPOINT, STORAGE_ACCESS_KEY_ID and STORAGE_SECRET_ACCESS_KEY');
   }
+  // AWS: credentials come from the EC2 instance role via the SDK default chain. Static keys are refused outright.
+  if (e.STORAGE_PROVIDER === 's3' && (e.STORAGE_ACCESS_KEY_ID || e.STORAGE_SECRET_ACCESS_KEY)) {
+    throw new Error('STORAGE_PROVIDER=s3 must not use static keys: leave STORAGE_ACCESS_KEY_ID and STORAGE_SECRET_ACCESS_KEY empty and use the instance role');
+  }
   cached = Object.freeze({
     provider: e.STORAGE_PROVIDER,
     endpoint: e.STORAGE_ENDPOINT || undefined,

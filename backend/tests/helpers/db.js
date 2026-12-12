@@ -22,7 +22,7 @@ export async function setupTestDatabase() {
 
 export async function resetData() {
   if (!cfg().database.endsWith('_test')) throw new Error('Refusing to truncate a non-test database');
-  await getPool().query('TRUNCATE users, refresh_tokens RESTART IDENTITY CASCADE');
+  await getPool().query('TRUNCATE users, refresh_tokens, upload_intents, observations, observation_images RESTART IDENTITY CASCADE');
 }
 
 export const query = (text, params) => getPool().query(text, params);

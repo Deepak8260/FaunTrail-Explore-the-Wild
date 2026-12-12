@@ -33,3 +33,10 @@ export function assertOwner(req, ownerId, { allowAdmin = false } = {}) {
   if (allowAdmin && req.user.role === 'admin') return;
   throw forbidden();
 }
+
+// For public endpoints that show more to a signed-in viewer. No header = anonymous.
+// A header that is present but invalid/expired is still a 401, so clients know to refresh.
+export async function optionalAuthenticate(req, res, next) {
+  if (!req.get('authorization')) return next();
+  return authenticate(req, res, next);
+}

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { getPublicBaseUrl } from '../src/config/storage.js';
-import { animalImageUrl } from '../src/services/storage.js';
+import { animalImageUrl } from '../src/services/storageService.js';
 import { setupTestDatabase, query, closePool } from './helpers/db.js';
 import { seedWildlife, animalIdBySlug } from './helpers/wildlife.js';
 

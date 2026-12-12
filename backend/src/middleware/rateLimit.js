@@ -10,3 +10,6 @@ export const generalLimiter = rateLimit({ ...base, limit: config.rateLimit.gener
 export const registerLimiter = rateLimit({ ...base, limit: config.rateLimit.authMax });
 // Only failed logins count, so legitimate users are not locked out but guessing is throttled.
 export const loginLimiter = rateLimit({ ...base, limit: config.rateLimit.authMax, skipSuccessfulRequests: true });
+
+// Presigning and observation creation are per-IP throttled on top of the general limit and per-user caps.
+export const uploadLimiter = rateLimit({ ...base, limit: config.rateLimit.uploadMax });

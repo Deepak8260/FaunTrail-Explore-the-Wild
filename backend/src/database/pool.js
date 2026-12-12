@@ -3,6 +3,8 @@ import { getDatabaseConfig } from '../config/database.js';
 
 // BIGINT ids arrive as strings by default; ours are small, so expose them as numbers.
 pg.types.setTypeParser(pg.types.builtins.INT8, (v) => Number(v));
+// DATE columns stay plain 'YYYY-MM-DD' strings (the default Date object would shift by time zone).
+pg.types.setTypeParser(pg.types.builtins.DATE, (v) => v);
 
 let pool;
 export function getPool() {
