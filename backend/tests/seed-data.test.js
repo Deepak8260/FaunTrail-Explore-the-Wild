@@ -4,9 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listMigrationFiles } from '../src/database/migrate.js';
+import { loadCredits, attributionFor } from '../src/database/seed.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const data = JSON.parse(fs.readFileSync(path.join(root, 'database/seeds/data.json'), 'utf8'));
+const credits = await loadCredits();
 const STATUSES = ['Least Concern', 'Near Threatened', 'Vulnerable', 'Endangered', 'Critically Endangered',
   'Extinct in the Wild', 'Data Deficient', 'Not Evaluated'];
 
@@ -30,7 +32,11 @@ test('every animal is complete, valid, and has its image files', () => {
     assert.ok(STATUSES.includes(a.conservationStatus), `${a.slug}: bad status`);
     assert.ok(a.interestingFacts.length >= 2, `${a.slug}: needs facts`);
     for (const n of ['primary', 'gallery-1', 'gallery-2']) {
-      assert.ok(fs.existsSync(path.join(root, 'database/seeds/images', a.slug, `${n}.svg`)), `${a.slug}: missing ${n}.svg`);
+      const file = path.join(root, 'database/seeds/images', a.slug, `${n}.jpg`);
+      assert.ok(fs.existsSync(file), `${a.slug}: missing ${n}.jpg`);
+      const head = fs.readFileSync(file).subarray(0, 3);
+      assert.deepEqual([...head], [0xff, 0xd8, 0xff], `${a.slug}/${n}.jpg is not a JPEG`);
+      assert.ok(credits.has(`${a.slug}/${n}.jpg`), `${a.slug}/${n}.jpg has no entry in image-credits.csv`);
     }
   }
 });
@@ -51,5 +57,13 @@ test('schema.sql contains every migration', () => {
   const schema = fs.readFileSync(path.join(root, 'database/schema.sql'), 'utf8');
   for (const f of fs.readdirSync(path.join(root, 'database/migrations')).filter((x) => x.endsWith('.sql'))) {
     assert.ok(schema.includes(`===== ${f} =====`), `schema.sql is missing ${f}; run scripts/build-schema.sh`);
+  }
+});
+
+test('every image credit names an author, a licence and a source, and builds a caption', () => {
+  assert.equal(credits.size, data.animals.length * 3);
+  for (const [key, c] of credits) {
+    assert.ok(c.author && c.license && /^https:\/\//.test(c.source_url), `${key}: incomplete credit`);
+    assert.match(attributionFor(c), /^Photo by .+ \(.+\), via Wikimedia Commons$/);
   }
 });

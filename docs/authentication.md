@@ -19,7 +19,7 @@ Success body for register/login/refresh: `{ "success": true, "data": { "user": {
 - **Refresh token**: 32 random bytes, base64url. Only its **SHA-256 hash** is stored (`refresh_tokens.token_hash`). Valid 7 days.
 - **Rotation and reuse detection**: each refresh revokes the old token and issues a new one. Presenting an already-used refresh token revokes **all** sessions of that user and returns `REFRESH_TOKEN_REUSED`.
 - **Logout** revokes that session only (other devices stay signed in). Its access token stops working immediately because `sid` is checked on every request.
-- **Frontend note**: two simultaneous refresh calls with the same cookie look like reuse and sign the user out. The frontend must send only one refresh at a time (Phase 07).
+- **Frontend note**: two simultaneous refresh calls with the same cookie look like reuse and sign the user out. The frontend therefore sends only one refresh at a time (see [frontend.md](frontend.md)).
 
 ## Cookie behaviour
 | Setting | Local development | Production |

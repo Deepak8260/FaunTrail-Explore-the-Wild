@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { config } from '../config';
+import { useAuth } from '../hooks/useAuth';
 
 export function LogoMark() {
   return (
@@ -14,7 +15,17 @@ export function LogoMark() {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const { status, user, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
   const close = () => setOpen(false);
+  const signedIn = status === 'authenticated';
+
+  const signOut = async () => {
+    close();
+    await logout();
+    navigate('/');
+  };
+
   return (
     <header className="site-header">
       <div className="container site-header__inner">
@@ -22,19 +33,30 @@ export default function Navbar() {
           <LogoMark />
           <span className="brand__name">{config.appName}</span>
         </Link>
-        <button
-          type="button"
-          className="nav-toggle"
-          aria-expanded={open}
-          aria-controls="main-nav"
-          onClick={() => setOpen((o) => !o)}
-        >
+        <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>
           <span className="visually-hidden">{open ? 'Close menu' : 'Open menu'}</span>
           <span className="nav-toggle__bars" aria-hidden="true" />
         </button>
         <nav id="main-nav" className={`nav${open ? ' is-open' : ''}`} aria-label="Main">
           <NavLink to="/" end onClick={close}>Home</NavLink>
           <NavLink to="/explore" onClick={close}>Explore</NavLink>
+          <NavLink to="/observations" end onClick={close}>Sightings</NavLink>
+          {signedIn && <NavLink to="/observations/submit" onClick={close}>Report a sighting</NavLink>}
+          {signedIn && <NavLink to="/favourites" onClick={close}>Favourites</NavLink>}
+          {isAdmin && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
+          <span className="nav__account">
+            {signedIn ? (
+              <>
+                <span className="nav__user" title={user.email}>{user.name}</span>
+                <button type="button" className="btn btn--light nav__btn" onClick={signOut}>Sign out</button>
+              </>
+            ) : status === 'anonymous' ? (
+              <>
+                <NavLink to="/login" onClick={close}>Log in</NavLink>
+                <Link to="/register" className="btn btn--light nav__btn" onClick={close}>Sign up</Link>
+              </>
+            ) : null}
+          </span>
         </nav>
       </div>
     </header>

@@ -7,6 +7,7 @@ import HomePage from './HomePage';
 import AnimalDetailPage from './AnimalDetailPage';
 import * as svc from '../services/wildlifeService';
 import { animal, categories, detail, listResponse } from '../test/fixtures';
+import AuthProvider from '../context/AuthProvider';
 
 vi.mock('../services/wildlifeService');
 
@@ -75,7 +76,7 @@ test('Home shows categories and animals from the API', async () => {
 
 const detailAt = (slug) => render(
   <MemoryRouter initialEntries={[`/animals/${slug}`]}>
-    <Routes><Route path="/animals/:slug" element={<AnimalDetailPage />} /></Routes>
+    <AuthProvider><Routes><Route path="/animals/:slug" element={<AnimalDetailPage />} /></Routes></AuthProvider>
   </MemoryRouter>
 );
 

@@ -66,3 +66,6 @@ credentials.json
 uploads/
 tmp/
 temp/
+
+# Source download folder for the animal photos; the seed copies live in database/seeds/images
+fauntrail-images/

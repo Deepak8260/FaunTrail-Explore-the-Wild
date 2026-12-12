@@ -6,14 +6,45 @@ import { getStorageConfig } from '../config/storage.js';
 import { putObject } from '../services/storageService.js';
 
 const SEEDS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../database/seeds');
-const ATTRIBUTION = 'Original FaunTrail placeholder illustration (no third-party licence).';
 const IMAGE_FILES = ['primary', 'gallery-1', 'gallery-2'];
+
+// image-credits.csv: slug,file,title,author,license,source_url (simple CSV, no embedded newlines; titles may contain commas inside quotes).
+function parseCsvLine(line) {
+  const out = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') quoted = false; else cur += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+export async function loadCredits() {
+  const text = await fs.readFile(path.join(SEEDS_DIR, 'image-credits.csv'), 'utf8');
+  const [header, ...lines] = text.split(/\r?\n/).filter((l) => l.trim());
+  const cols = parseCsvLine(header);
+  const credits = new Map();
+  for (const line of lines) {
+    const row = Object.fromEntries(parseCsvLine(line).map((v, i) => [cols[i], v]));
+    credits.set(`${row.slug}/${row.file}`, row);
+  }
+  return credits;
+}
+
+// The caption shown under each photo: who took it and under which licence (the licences require this credit).
+export const attributionFor = (credit) => `Photo by ${credit.author} (${credit.license}), via Wikimedia Commons`;
 
 // Safe to rerun: rows are upserted and objects are overwritten with identical content.
 // uploadImages=false skips object storage (used by API tests); database rows are written either way.
 export async function seed({ log = console.log, uploadImages = true } = {}) {
   const data = JSON.parse(await fs.readFile(path.join(SEEDS_DIR, 'data.json'), 'utf8'));
   const { bucket } = getStorageConfig();
+  const credits = await loadCredits();
   const client = await getPool().connect();
   let images = 0;
 
@@ -51,16 +82,23 @@ export async function seed({ log = console.log, uploadImages = true } = {}) {
       );
       const animalId = rows[0].id;
 
+      // Drop rows for images this seed no longer provides (for example the old SVG placeholders) BEFORE adding the new ones,
+      // so the "at most one primary image per animal" rule is never broken part-way.
+      const keys = IMAGE_FILES.map((name) => `animals/${a.slug}/${name}.jpg`);
+      await client.query('DELETE FROM animal_images WHERE animal_id = $1 AND NOT (object_key = ANY($2::text[]))', [animalId, keys]);
       for (const name of IMAGE_FILES) {
-        const body = await fs.readFile(path.join(SEEDS_DIR, 'images', a.slug, `${name}.svg`));
-        const key = `animals/${a.slug}/${name}.svg`;
-        if (uploadImages) await putObject({ key, body, contentType: 'image/svg+xml', cacheControl: 'public, max-age=86400' });
+        const file = `${name}.jpg`;
+        const credit = credits.get(`${a.slug}/${file}`);
+        if (!credit) throw new Error(`No credit listed for ${a.slug}/${file} in image-credits.csv`);
+        const body = await fs.readFile(path.join(SEEDS_DIR, 'images', a.slug, file));
+        const key = `animals/${a.slug}/${file}`;
+        if (uploadImages) await putObject({ key, body, contentType: 'image/jpeg', cacheControl: 'public, max-age=86400' });
         await client.query(
           `INSERT INTO animal_images (animal_id, bucket_name, object_key, image_type, is_primary, attribution)
-           VALUES ($1, $2, $3, 'illustration', $4, $5)
+           VALUES ($1, $2, $3, 'photo', $4, $5)
            ON CONFLICT (animal_id, object_key) DO UPDATE SET
-             bucket_name = EXCLUDED.bucket_name, is_primary = EXCLUDED.is_primary, attribution = EXCLUDED.attribution`,
-          [animalId, bucket, key, name === 'primary', ATTRIBUTION]
+             bucket_name = EXCLUDED.bucket_name, image_type = 'photo', is_primary = EXCLUDED.is_primary, attribution = EXCLUDED.attribution`,
+          [animalId, bucket, key, name === 'primary', attributionFor(credit)]
         );
         images++;
       }

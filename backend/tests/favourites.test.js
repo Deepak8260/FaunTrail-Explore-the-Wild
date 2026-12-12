@@ -68,7 +68,7 @@ describe('add, list and remove', () => {
     assert.deepEqual(Object.keys(f).sort(), ['animal', 'createdAt']);
     assert.equal(f.animal.commonName, 'Bengal Tiger');
     assert.equal(f.animal.category.name, 'Mammals');
-    assert.ok(f.animal.primaryImage.url.endsWith('/animals/bengal-tiger/primary.svg'));
+    assert.ok(f.animal.primaryImage.url.endsWith('/animals/bengal-tiger/primary.jpg'));
 
     const removed = await call('delete', `/${tiger}`, token);
     assert.equal(removed.status, 200);

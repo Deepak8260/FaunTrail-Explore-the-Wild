@@ -8,9 +8,10 @@ import Pagination, { pageItems } from './Pagination';
 import AnimalCard from './AnimalCard';
 import CategoryFilter from './CategoryFilter';
 import { animal, categories } from '../test/fixtures';
+import AuthProvider from '../context/AuthProvider';
 
 test('Navbar menu toggle updates aria-expanded', async () => {
-  render(<MemoryRouter><Navbar /></MemoryRouter>);
+  render(<MemoryRouter><AuthProvider><Navbar /></AuthProvider></MemoryRouter>);
   const toggle = screen.getByRole('button', { name: /open menu/i });
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await userEvent.click(toggle);

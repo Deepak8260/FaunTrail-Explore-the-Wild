@@ -92,8 +92,8 @@ Success 200:
     "category": { "id": 1, "name": "Mammals" },
     "conservationStatus": "Endangered",
     "shortDescription": "The Bengal tiger is the most numerous tiger subspecies... provides camouflage in tall…",
-    "primaryImage": { "id": 1, "url": "http://localhost:9000/fauntrail-assets/animals/bengal-tiger/primary.svg",
-                      "imageType": "illustration", "isPrimary": true, "attribution": "..." }
+    "primaryImage": { "id": 1, "url": "http://localhost:9000/fauntrail-assets/animals/bengal-tiger/primary.jpg",
+                      "imageType": "photo", "isPrimary": true, "attribution": "..." }
   } ],
   "pagination": { "page": 1, "limit": 12, "total": 15, "totalPages": 2 } } }
 ```
@@ -109,8 +109,8 @@ Errors: 400 `VALIDATION_ERROR` (with `details`) for any invalid parameter.
   "description": "...", "habitat": "...", "geographicDistribution": "...", "diet": "...",
   "averageLifespan": "10–15 years in the wild", "conservationStatus": "Endangered",
   "interestingFacts": ["...", "..."],
-  "images": [ { "id": 1, "url": "http://localhost:9000/fauntrail-assets/animals/bengal-tiger/primary.svg",
-                "imageType": "illustration", "isPrimary": true, "attribution": "..." } ],
+  "images": [ { "id": 1, "url": "http://localhost:9000/fauntrail-assets/animals/bengal-tiger/primary.jpg",
+                "imageType": "photo", "isPrimary": true, "attribution": "..." } ],
   "createdAt": "2026-12-12T00:00:00.000Z", "updatedAt": "2026-12-12T00:00:00.000Z" } } }
 ```
 `images` lists the primary image first. Errors: 400 `VALIDATION_ERROR` (malformed id/slug), 404 `ANIMAL_NOT_FOUND`.

@@ -6,6 +6,7 @@ import { conservationInfo } from '../utils/conservation';
 import ImageGallery from '../components/ImageGallery';
 import ConservationBadge from '../components/ConservationBadge';
 import AnimalCard from '../components/AnimalCard';
+import FavouriteButton from '../components/FavouriteButton';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import NotFoundState from '../components/NotFoundState';
@@ -70,6 +71,7 @@ export default function AnimalDetailPage() {
           <Link to={`/explore?categoryId=${animal.category.id}`} className="chip chip--link">{animal.category.name}</Link>
           <h1>{animal.commonName}</h1>
           <p className="animal__scientific"><em>{animal.scientificName}</em></p>
+          <FavouriteButton animal={animal} />
         </header>
 
         <div className="animal__layout">

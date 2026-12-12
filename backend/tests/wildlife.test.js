@@ -102,7 +102,7 @@ describe('GET /animals: listing and pagination', () => {
     for (const a of res.body.data.animals) {
       assert.deepEqual(Object.keys(a).sort(), SUMMARY_KEYS);
       assert.ok(a.primaryImage.url.startsWith(getPublicBaseUrl() + '/animals/'), a.primaryImage.url);
-      assert.ok(a.primaryImage.url.endsWith('/primary.svg'));
+      assert.ok(a.primaryImage.url.endsWith('/primary.jpg'));
       assert.equal(a.primaryImage.isPrimary, true);
       assert.ok(a.shortDescription.length <= 161);
     }
@@ -199,9 +199,9 @@ describe('GET /animals/:id and /animals/slug/:slug', () => {
     assert.equal(a.images.filter((i) => i.isPrimary).length, 1);
     const base = getPublicBaseUrl();
     assert.deepEqual(a.images.map((i) => i.url).sort(), [
-      `${base}/animals/giant-panda/gallery-1.svg`,
-      `${base}/animals/giant-panda/gallery-2.svg`,
-      `${base}/animals/giant-panda/primary.svg`,
+      `${base}/animals/giant-panda/gallery-1.jpg`,
+      `${base}/animals/giant-panda/gallery-2.jpg`,
+      `${base}/animals/giant-panda/primary.jpg`,
     ]);
     for (const i of a.images) assert.deepEqual(Object.keys(i).sort(), ['attribution', 'id', 'imageType', 'isPrimary', 'url']);
   });
@@ -243,7 +243,7 @@ describe('GET /animals/:id and /animals/slug/:slug', () => {
 describe('image URL construction', () => {
   test('builds URLs from configuration + key and encodes path segments', () => {
     const base = getPublicBaseUrl();
-    assert.equal(animalImageUrl('animals/bengal-tiger/primary.svg'), `${base}/animals/bengal-tiger/primary.svg`);
+    assert.equal(animalImageUrl('animals/bengal-tiger/primary.jpg'), `${base}/animals/bengal-tiger/primary.jpg`);
     assert.equal(animalImageUrl('animals/a b/c#d.svg'), `${base}/animals/a%20b/c%23d.svg`);
   });
 
