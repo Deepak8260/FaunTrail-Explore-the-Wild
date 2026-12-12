@@ -5,6 +5,7 @@ import App from './App';
 import './styles/global.css';
 import './styles/layout.css';
 import './styles/components.css';
+import './styles/hero.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -194,16 +194,15 @@ progress { width: 100%; height: 0.6rem; accent-color: var(--forest-700); }
 .fav-item .card { flex: 1; }
 
 /* account area in the header */
-.nav__account { display: flex; flex-direction: column; gap: 0.25rem; }
-.nav__user { color: #cfc9b6; font-size: 0.9rem; padding: 0.4rem 0.25rem; }
-.nav__btn { min-height: 2.25rem; padding: 0.25rem 1rem; align-self: flex-start; }
-@media (min-width: 720px) {
-  .nav { align-items: center; flex-wrap: wrap; row-gap: 0; }
-  .nav__account { flex-direction: row; align-items: center; gap: 1rem; margin-left: 0.5rem; padding-left: 1.25rem; border-left: 1px solid rgba(255, 255, 255, 0.2); }
+.nav__account { display: flex; flex-direction: column; gap: 0.25rem; padding-top: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.14); margin-top: 0.5rem; }
+.nav__user { color: #d9d5c3; font-size: 0.9rem; padding: 0.4rem 0.25rem; }
+.nav__btn { min-height: 2.5rem; padding: 0.3rem 1.2rem; align-self: flex-start; }
+@media (min-width: 900px) {
+  .nav__account { flex-direction: row; align-items: center; gap: 1rem; padding-top: 0; margin-top: 0; border-top: 0; }
   .nav__user { padding: 0; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-@media (min-width: 720px) and (max-width: 1050px) { .nav { gap: 1rem; } .nav a { font-size: 0.95rem; } }
 
-/* Buttons inside the nav keep their own colours (".nav a" would otherwise turn the label light-on-light). */
-.nav a.btn { color: var(--forest-900); border-bottom: 2px solid transparent; padding: 0.25rem 1rem; }
-.nav a.btn:hover { color: var(--forest-900); }
+/* Buttons inside the nav keep their own colours (".nav a" would otherwise recolour the label). */
+.nav a.btn { border-width: 2px; padding: 0.3rem 1.2rem; }
+.nav__account a:not(.btn) { padding: 0.5rem 0.15rem; border-bottom: 0; }
+.nav a.btn--gold, .nav a.btn--gold:hover { color: #2a1d05; }

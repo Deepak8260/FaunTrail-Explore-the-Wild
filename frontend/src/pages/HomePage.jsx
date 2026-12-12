@@ -1,13 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { config } from '../config';
+import { Link } from 'react-router-dom';
 import { useApi } from '../hooks/useApi';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { getAnimals, getCategories } from '../services/wildlifeService';
+import { listObservations } from '../services/observationService';
 import { isHighRisk } from '../utils/conservation';
 import { plural } from '../utils/format';
 import AnimalCard from '../components/AnimalCard';
 import SafeImage from '../components/SafeImage';
-import SearchBar from '../components/SearchBar';
+import Hero from '../components/Hero';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 
@@ -30,57 +30,24 @@ function categoryArt(animals) {
 
 export default function HomePage() {
   useDocumentTitle('');
-  const navigate = useNavigate();
   const { data, error, loading, reload } = useApi(async (signal) => {
-    const [categories, all, recent] = await Promise.all([
+    const [categories, all, recent, sightings] = await Promise.all([
       getCategories({ signal }),
       getAnimals({ limit: 50, sort: 'name' }, { signal }),
       getAnimals({ limit: 4, sort: 'newest' }, { signal }),
+      // Approved sightings count is a nice extra; if it fails the home page still works.
+      listObservations({ limit: 1 }, { signal }).then((r) => r.pagination.total, () => 0),
     ]);
-    return { categories, all: all.animals, total: all.pagination.total, recent: recent.animals };
+    return { categories, all: all.animals, total: all.pagination.total, recent: recent.animals, sightings };
   }, []);
 
   const featured = data ? pickFeatured(data.all) : [];
-  const heroAnimal = featured[0];
   const art = data ? categoryArt(data.all) : new Map();
   const popular = data ? [...data.categories].sort((a, b) => b.animalCount - a.animalCount || a.name.localeCompare(b.name)) : [];
 
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="container hero__inner">
-          <div className="hero__copy">
-            <p className="eyebrow">Wildlife discovery platform</p>
-            <h1 id="hero-title">{config.tagline}</h1>
-            <p className="hero__lead">
-              Meet the animals of the world: where they live, what they eat, how long they live and how they are
-              faring in the wild. Browse species, look through the photographs and find out what makes each one remarkable.
-            </p>
-            <div className="hero__search">
-              <SearchBar
-                label="Search wildlife"
-                placeholder="Try “tiger”, “Panthera” or “frog”"
-                debounceMs={60_000}
-                onCommit={(q) => navigate(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore')}
-              />
-            </div>
-            <p className="hero__actions">
-              <Link to="/explore" className="btn btn--light">Explore wildlife</Link>
-              {data && <span className="hero__count">{plural(data.total, 'species', 'species')} · {plural(data.categories.length, 'category', 'categories')}</span>}
-            </p>
-          </div>
-          <div className="hero__art" aria-hidden={heroAnimal ? undefined : 'true'}>
-            {heroAnimal ? (
-              <Link to={`/animals/${heroAnimal.slug}`} className="hero__feature" aria-label={`Featured: ${heroAnimal.commonName}`}>
-                <div className="media media--hero"><SafeImage src={heroAnimal.primaryImage?.url} alt={heroAnimal.commonName} eager /></div>
-                <span className="hero__feature-label">Featured · {heroAnimal.commonName}</span>
-              </Link>
-            ) : (
-              <div className="media media--hero media--skeleton" />
-            )}
-          </div>
-        </div>
-      </section>
+      <Hero categories={data?.categories} featured={featured} totals={data && { species: data.total, sightings: data.sightings }} loading={loading} />
 
       <div className="container">
         {loading && <LoadingSpinner label="Loading wildlife…" />}

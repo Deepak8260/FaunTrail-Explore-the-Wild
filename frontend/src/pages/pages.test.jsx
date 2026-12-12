@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -10,6 +10,7 @@ import { animal, categories, detail, listResponse } from '../test/fixtures';
 import AuthProvider from '../context/AuthProvider';
 
 vi.mock('../services/wildlifeService');
+vi.mock('../services/observationService', () => ({ listObservations: vi.fn(() => Promise.resolve({ observations: [], pagination: { total: 3 } })) }));
 
 const Where = () => { const l = useLocation(); return <div data-testid="loc">{l.pathname}{l.search}</div>; };
 
@@ -72,6 +73,26 @@ test('Home shows categories and animals from the API', async () => {
   render(<MemoryRouter><HomePage /></MemoryRouter>);
   expect((await screen.findAllByText('Bengal Tiger')).length).toBeGreaterThan(0);
   expect(screen.getAllByText('Mammals').length).toBeGreaterThan(0);
+});
+
+test('Home hero shows real data: featured species card, category chips, totals, and lets you switch species', async () => {
+  svc.getAnimals.mockResolvedValue(listResponse([animal(), animal({ id: 2, slug: 'snow-leopard', commonName: 'Snow Leopard', scientificName: 'Panthera uncia', conservationStatus: 'Vulnerable' })], { total: 2 }));
+  render(<MemoryRouter><HomePage /></MemoryRouter>);
+  const card = await screen.findByRole('link', { name: 'Open the Bengal Tiger profile' });
+  expect(card).toHaveAttribute('href', '/animals/bengal-tiger');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Discover the Wild. Explore the Extraordinary.');
+  expect(within(screen.getByRole('list', { name: 'Browse by category' })).getByRole('link', { name: /Birds/ })).toHaveAttribute('href', '/explore?categoryId=2');
+  expect(await screen.findByText('3 sightings')).toBeInTheDocument();
+  expect(screen.getAllByText('2 species').length).toBeGreaterThan(0);
+  await userEvent.click(screen.getByRole('button', { name: 'Snow Leopard' }));
+  expect(screen.getByRole('link', { name: 'Open the Snow Leopard profile' })).toHaveAttribute('href', '/animals/snow-leopard');
+});
+
+test('Home hero search sends the visitor to Explore with the query', async () => {
+  render(<MemoryRouter initialEntries={['/']}><Routes><Route path="/" element={<HomePage />} /><Route path="/explore" element={<p>Explore page</p>} /></Routes></MemoryRouter>);
+  await screen.findByRole('link', { name: /Open the/ });
+  await userEvent.type(screen.getByRole('searchbox'), 'tiger{Enter}');
+  expect(await screen.findByText('Explore page')).toBeInTheDocument();
 });
 
 const detailAt = (slug) => render(

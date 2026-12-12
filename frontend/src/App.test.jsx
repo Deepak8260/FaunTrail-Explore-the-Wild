@@ -10,6 +10,8 @@ vi.mock('./services/wildlifeService', () => ({
   getAnimalBySlug: vi.fn(),
 }));
 
+vi.mock('./services/observationService', () => ({ listObservations: vi.fn(() => Promise.resolve({ observations: [], pagination: { total: 0 } })) }));
+
 test('renders the app shell with navigation and the home page', async () => {
   render(<MemoryRouter><App /></MemoryRouter>);
   expect(screen.getAllByText('FaunTrail').length).toBeGreaterThan(0);

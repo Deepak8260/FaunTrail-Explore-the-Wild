@@ -69,3 +69,6 @@ temp/
 
 # Source download folder for the animal photos; the seed copies live in database/seeds/images
 fauntrail-images/
+# Design reference images (the optimised hero background lives in frontend/src/assets)
+ref-bg.png
+new-hero-section-ref.png

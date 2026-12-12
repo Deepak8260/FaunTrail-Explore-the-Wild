@@ -6,9 +6,14 @@ import { useAuth } from '../hooks/useAuth';
 export function LogoMark() {
   return (
     <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false" className="brand__mark">
-      <circle cx="16" cy="16" r="15" fill="#f4efe3" />
-      <path d="M8 22c0-8 6-13 15-13-1 9-5 15-12 15-1.2 0-2-.6-3-2z" fill="#3f6148" />
-      <path d="M9 23c4-5 8-8 13-11" stroke="#f4efe3" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <defs>
+        <linearGradient id="leaf-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f6e2a8" />
+          <stop offset="1" stopColor="#c8923a" />
+        </linearGradient>
+      </defs>
+      <path d="M6 24C6 12 14 5 27 5c-1 13-7 22-17 22-1.8 0-3-.8-4-3z" fill="url(#leaf-gold)" />
+      <path d="M8 25c5-7 10-11 16-15" stroke="#1b2e21" strokeWidth="1.6" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
@@ -38,22 +43,24 @@ export default function Navbar() {
           <span className="nav-toggle__bars" aria-hidden="true" />
         </button>
         <nav id="main-nav" className={`nav${open ? ' is-open' : ''}`} aria-label="Main">
-          <NavLink to="/" end onClick={close}>Home</NavLink>
-          <NavLink to="/explore" onClick={close}>Explore</NavLink>
-          <NavLink to="/observations" end onClick={close}>Sightings</NavLink>
-          {signedIn && <NavLink to="/observations/submit" onClick={close}>Report a sighting</NavLink>}
-          {signedIn && <NavLink to="/favourites" onClick={close}>Favourites</NavLink>}
-          {isAdmin && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
+          <div className="nav__links">
+            <NavLink to="/" end onClick={close}>Home</NavLink>
+            <NavLink to="/explore" onClick={close}>Explore</NavLink>
+            <NavLink to="/observations" end onClick={close}>Sightings</NavLink>
+            {signedIn && <NavLink to="/observations/submit" onClick={close}>Report a sighting</NavLink>}
+            {signedIn && <NavLink to="/favourites" onClick={close}>Favourites</NavLink>}
+            {isAdmin && <NavLink to="/admin" onClick={close}>Admin</NavLink>}
+          </div>
           <span className="nav__account">
             {signedIn ? (
               <>
                 <span className="nav__user" title={user.email}>{user.name}</span>
-                <button type="button" className="btn btn--light nav__btn" onClick={signOut}>Sign out</button>
+                <button type="button" className="btn btn--glass nav__btn" onClick={signOut}>Sign out</button>
               </>
             ) : status === 'anonymous' ? (
               <>
                 <NavLink to="/login" onClick={close}>Log in</NavLink>
-                <Link to="/register" className="btn btn--light nav__btn" onClick={close}>Sign up</Link>
+                <Link to="/register" className="btn btn--gold nav__btn" onClick={close}>Sign up</Link>
               </>
             ) : null}
           </span>
