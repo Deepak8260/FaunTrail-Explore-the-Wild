@@ -4,9 +4,32 @@ import * as authService from '../services/authService';
 import { tokenStore, sessionHint } from '../services/tokenStore';
 
 // status: 'loading' (restoring a session) | 'authenticated' | 'anonymous'
+//         | 'unavailable' (a session probably exists, but the server could not be reached to confirm it: not the same as signed out)
 export default function AuthProvider({ children }) {
   const [auth, setAuth] = useState(() => ({ status: sessionHint.has() ? 'loading' : 'anonymous', user: null }));
   const [notice, setNotice] = useState('');
+
+  // One implementation of "restore the session from the refresh cookie", used on page load and by the Retry buttons.
+  const restore = useCallback((isCurrent = () => true) => {
+    return authService.restoreSession().then(
+      (user) => { if (isCurrent()) setAuth({ status: 'authenticated', user }); },
+      (error) => {
+        if (!isCurrent()) return;
+        // Only a rejected refresh token means "signed out". A network or server failure must not log the user out.
+        if (error?.response?.status === 401) {
+          sessionHint.clear();
+          setAuth({ status: 'anonymous', user: null });
+        } else {
+          setAuth({ status: 'unavailable', user: null });
+        }
+      }
+    );
+  }, []);
+
+  const retrySession = useCallback(() => {
+    setAuth({ status: 'loading', user: null });
+    return restore();
+  }, [restore]);
 
   useEffect(() => {
     tokenStore.onExpired((message) => {
@@ -15,15 +38,9 @@ export default function AuthProvider({ children }) {
     });
     if (!sessionHint.has()) return undefined;
     let active = true;
-    authService.restoreSession().then(
-      (user) => { if (active) setAuth({ status: 'authenticated', user }); },
-      (error) => {
-        if (error?.response?.status === 401) sessionHint.clear();
-        if (active) setAuth({ status: 'anonymous', user: null });
-      }
-    );
+    restore(() => active);
     return () => { active = false; };
-  }, []);
+  }, [restore]);
 
   const login = useCallback(async (credentials) => {
     const user = await authService.login(credentials);
@@ -48,8 +65,8 @@ export default function AuthProvider({ children }) {
   const clearNotice = useCallback(() => setNotice(''), []);
 
   const value = useMemo(
-    () => ({ ...auth, isAdmin: auth.user?.role === 'admin', notice, clearNotice, login, register, logout }),
-    [auth, notice, clearNotice, login, register, logout]
+    () => ({ ...auth, isAdmin: auth.user?.role === 'admin', notice, clearNotice, login, register, logout, retrySession }),
+    [auth, notice, clearNotice, login, register, logout, retrySession]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

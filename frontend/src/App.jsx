@@ -7,6 +7,7 @@ import ExplorePage from './pages/ExplorePage';
 import AnimalDetailPage from './pages/AnimalDetailPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import AccountPage from './pages/AccountPage';
 import FavouritesPage from './pages/FavouritesPage';
 import SubmitObservationPage from './pages/SubmitObservationPage';
 import ObservationsPage from './pages/ObservationsPage';
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="observations" element={<ObservationsPage />} />
           <Route path="observations/:id" element={<ObservationDetailPage />} />
           <Route element={<ProtectedRoute />}>
+            <Route path="account" element={<AccountPage />} />
             <Route path="favourites" element={<FavouritesPage />} />
             <Route path="observations/submit" element={<SubmitObservationPage />} />
           </Route>

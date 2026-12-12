@@ -55,9 +55,10 @@ export default function HomePage() {
 
         {data && (
           <>
-            <section className="section" aria-labelledby="featured-title">
+            <section className="section section--first" aria-labelledby="featured-title">
               <div className="section__head">
                 <div>
+                  <p className="glass glass--pill section__eyebrow"><span aria-hidden="true">🌿</span> Conservation focus · Endangered wildlife</p>
                   <h2 id="featured-title">Featured species</h2>
                   <p className="section__sub">Animals facing the greatest risk in the wild.</p>
                 </div>

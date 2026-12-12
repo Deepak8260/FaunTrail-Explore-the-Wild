@@ -17,7 +17,7 @@ export default function FavouriteButton({ animal }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  if (status === 'loading') return null;
+  if (status === 'loading' || status === 'unavailable') return null;
   if (!signedIn) {
     return <Link className="btn btn--ghost" to="/login" state={{ from: location }}>Sign in to save this animal</Link>;
   }

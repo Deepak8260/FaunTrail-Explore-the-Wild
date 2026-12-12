@@ -7,9 +7,11 @@ import SubmitObservationPage from './SubmitObservationPage';
 import ObservationsPage from './ObservationsPage';
 import AdminObservationPage from './AdminObservationPage';
 import AdminDashboardPage from './AdminDashboardPage';
+import AccountPage from './AccountPage';
 import FavouriteButton from '../components/FavouriteButton';
 import ObservationView from '../components/ObservationView';
 import { useAuth } from '../hooks/useAuth';
+import * as authApi from '../services/authService';
 import * as fav from '../services/favouriteService';
 import * as obs from '../services/observationService';
 import * as upload from '../services/uploadService';
@@ -20,6 +22,7 @@ vi.mock('../services/favouriteService');
 vi.mock('../services/observationService');
 vi.mock('../services/uploadService', async (original) => ({ ...(await original()), uploadPhoto: vi.fn() }));
 vi.mock('../hooks/useAuth');
+vi.mock('../services/authService');
 
 const observation = (over = {}) => ({
   id: 7, title: 'Leopard at dusk', description: 'A leopard crossed the road near the gate.', location: 'Kruger', observationDate: '2026-06-01',
@@ -269,4 +272,25 @@ test('admin dashboard shows counts from the server', async () => {
   const pending = await screen.findByRole('link', { name: /Waiting for review/ });
   expect(within(pending).getByText('4')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /Review 4 pending sightings/ })).toBeInTheDocument();
+});
+
+// ---------- account ----------
+test('account page shows the user as the server reports them and signs out', async () => {
+  const logout = vi.fn().mockResolvedValue();
+  vi.mocked(useAuth).mockReturnValue(authValue({ user: asUser(), logout }));
+  authApi.getCurrentUser.mockResolvedValue(asUser({ name: 'Asha Rao', email: 'asha@example.com', role: 'user' }));
+  at(<AccountPage />, '/account');
+  expect(await screen.findByText('asha@example.com')).toBeInTheDocument();
+  expect(screen.getByText('Member')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  expect(logout).toHaveBeenCalledTimes(1);
+});
+
+test('account page shows an error with retry', async () => {
+  vi.mocked(useAuth).mockReturnValue(authValue({ user: asUser() }));
+  authApi.getCurrentUser.mockRejectedValueOnce({ message: 'Cannot reach the server' }).mockResolvedValueOnce(asUser());
+  at(<AccountPage />, '/account');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server');
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('Asha Rao')).toBeInTheDocument();
 });

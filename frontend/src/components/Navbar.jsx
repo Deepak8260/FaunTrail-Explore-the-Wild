@@ -20,7 +20,7 @@ export function LogoMark() {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { status, user, isAdmin, logout } = useAuth();
+  const { status, user, isAdmin, logout, retrySession } = useAuth();
   const navigate = useNavigate();
   const close = () => setOpen(false);
   const signedIn = status === 'authenticated';
@@ -54,7 +54,7 @@ export default function Navbar() {
           <span className="nav__account">
             {signedIn ? (
               <>
-                <span className="nav__user" title={user.email}>{user.name}</span>
+                <NavLink to="/account" className="nav__user" title={user.email} onClick={close}>{user.name}</NavLink>
                 <button type="button" className="btn btn--glass nav__btn" onClick={signOut}>Sign out</button>
               </>
             ) : status === 'anonymous' ? (
@@ -62,6 +62,8 @@ export default function Navbar() {
                 <NavLink to="/login" onClick={close}>Log in</NavLink>
                 <Link to="/register" className="btn btn--gold nav__btn" onClick={close}>Sign up</Link>
               </>
+            ) : status === 'unavailable' ? (
+              <button type="button" className="btn btn--glass nav__btn" onClick={retrySession}>Reconnect</button>
             ) : null}
           </span>
         </nav>

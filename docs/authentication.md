@@ -17,6 +17,7 @@ Success body for register/login/refresh: `{ "success": true, "data": { "user": {
 ## Tokens and sessions
 - **Access token**: HS256 JWT. Claims: `sub` (user id), `sid` (session id), `iss`, `aud`, `exp`. It carries **no role**. On every request the server loads the user and session from the database, so role changes, deleted users and logouts apply at once.
 - **Refresh token**: 32 random bytes, base64url. Only its **SHA-256 hash** is stored (`refresh_tokens.token_hash`). Valid 7 days.
+- **Cookie clearing on refresh**: the API clears the refresh cookie only when the token itself is rejected (4xx: missing, invalid, expired, reused). A server or database failure (5xx) leaves the cookie alone, so a short outage never signs users out.
 - **Rotation and reuse detection**: each refresh revokes the old token and issues a new one. Presenting an already-used refresh token revokes **all** sessions of that user and returns `REFRESH_TOKEN_REUSED`.
 - **Logout** revokes that session only (other devices stay signed in). Its access token stops working immediately because `sid` is checked on every request.
 - **Frontend note**: two simultaneous refresh calls with the same cookie look like reuse and sign the user out. The frontend therefore sends only one refresh at a time (see [frontend.md](frontend.md)).

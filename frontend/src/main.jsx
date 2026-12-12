@@ -6,6 +6,7 @@ import './styles/global.css';
 import './styles/layout.css';
 import './styles/components.css';
 import './styles/hero.css';
+import './styles/forest.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

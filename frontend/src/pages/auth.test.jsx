@@ -166,3 +166,13 @@ test('AdminRoute sends signed-out visitors to login', async () => {
   guarded('/admin');
   await waitFor(() => expect(screen.getByText('Login screen')).toBeInTheDocument());
 });
+
+test('when the session cannot be checked (server down) the user is NOT sent to login; they can retry', () => {
+  const retrySession = vi.fn();
+  vi.mocked(useAuth).mockReturnValue(authValue({ status: 'unavailable', retrySession }));
+  guarded('/favourites');
+  expect(screen.queryByText('Login screen')).not.toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('could not check your session');
+  screen.getByRole('button', { name: 'Try again' }).click();
+  expect(retrySession).toHaveBeenCalled();
+});

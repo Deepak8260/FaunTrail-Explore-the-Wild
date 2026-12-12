@@ -46,6 +46,16 @@ cd frontend && npm run dev    # http://localhost:5173
 ## Tests
 `cd backend && npm test` needs the Docker services running (PostgreSQL **and** RustFS: upload tests talk to real storage). DB-backed tests use a separate `fauntrail_test` database (created automatically); your development data is never touched; storage tests use their own bucket `fauntrail-test-uploads` (created and emptied automatically), and the helper refuses to run against any database not ending in `_test`.
 
+## End-to-end checks (`e2e/`)
+Live checks against a running stack (Docker services, backend and frontend up, an admin created with `npm run admin:create`):
+```bash
+cd e2e && npm install
+E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... E2E_JWT_SECRET=<JWT_SECRET from backend/.env> node api-security.mjs   # API security
+E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... node browser-journeys.mjs                                           # browser journeys (needs Google Chrome; CHROME_PATH to override)
+node failure-modes.mjs                                                                                         # stops/starts containers: use a disposable stack
+```
+Defaults: `E2E_API_URL=http://localhost:5001/api/v1`, `E2E_WEB_URL=http://localhost:5173`; `failure-modes.mjs` also takes `E2E_PG_CONTAINER`, `E2E_STORAGE_CONTAINER` and `E2E_UPLOAD_TTL_SECONDS` (the API's `UPLOAD_URL_TTL_SECONDS`, 1-10). The scripts create their own test users and sightings; run them against a throwaway database, and raise the `RATE_LIMIT_*` variables for repeated runs.
+
 ## Check it works
 ```bash
 curl http://localhost:5000/health

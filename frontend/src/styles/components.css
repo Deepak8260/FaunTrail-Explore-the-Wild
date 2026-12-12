@@ -206,3 +206,6 @@ progress { width: 100%; height: 0.6rem; accent-color: var(--forest-700); }
 .nav a.btn { border-width: 2px; padding: 0.3rem 1.2rem; }
 .nav__account a:not(.btn) { padding: 0.5rem 0.15rem; border-bottom: 0; }
 .nav a.btn--gold, .nav a.btn--gold:hover { color: #2a1d05; }
+
+.nav__user { text-decoration: none; }
+.nav__user:hover { color: #fff; }

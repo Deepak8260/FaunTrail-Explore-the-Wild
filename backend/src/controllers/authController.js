@@ -1,7 +1,7 @@
 import * as authService from '../services/authService.js';
 import { sendSuccess } from '../utils/response.js';
 import { setRefreshCookie, clearRefreshCookie, getRefreshCookie } from '../utils/cookies.js';
-import { notFound } from '../utils/AppError.js';
+import { AppError, notFound } from '../utils/AppError.js';
 
 // The refresh token travels only in an HTTP-only cookie; the JSON body carries the short-lived access token.
 function sessionResponse(res, session, status = 200) {
@@ -22,7 +22,9 @@ export async function refresh(req, res) {
   try {
     return sessionResponse(res, await authService.refresh(getRefreshCookie(req)));
   } catch (err) {
-    clearRefreshCookie(res);
+    // Drop the cookie only when the token itself was rejected. A server/database
+    // failure says nothing about the token, so keep it and let the client retry.
+    if (err instanceof AppError && err.status >= 400 && err.status < 500) clearRefreshCookie(res);
     throw err;
   }
 }

@@ -12,9 +12,10 @@ function ScrollToTop() {
 
 export default function Layout() {
   // On the home page the hero artwork runs underneath the floating header, so the page does not reserve space for it.
-  const isHome = useLocation().pathname === '/';
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
   return (
-    <div className={`app${isHome ? ' app--home' : ''}`}>
+    <div className={`app${isHome ? ' app--home' : ''} app--forest`}>
       <a className="skip-link" href="#main">Skip to main content</a>
       <ScrollToTop />
       <Navbar />

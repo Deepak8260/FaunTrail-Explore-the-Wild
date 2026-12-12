@@ -23,7 +23,7 @@ React 19 + Vite + React Router, plain CSS, Axios. All data comes from the backen
 - The **access token is kept in memory only** (`services/tokenStore.js`), never in localStorage/sessionStorage. A page reload restores the session through the HTTP-only refresh cookie.
 - One non-secret flag, `ft_has_session` in localStorage, only says "try restoring a session". It stops visitors who never signed in from sending a pointless refresh request. It grants nothing and is cleared on logout or expiry.
 - **Only one refresh at a time** (`services/session.js`). The backend treats a refresh token used twice as theft and revokes every session. Concurrent expired requests, React StrictMode's double effect and (where supported) other tabs all share one refresh (Web Locks API).
-- An expired access token is refreshed once and the request is replayed. A rejected refresh, a revoked session or an invalid token clears the session, sends the user to `/login` and shows "Your session has expired". A network failure during refresh does **not** sign the user out.
+- An expired access token is refreshed once and the request is replayed. A rejected refresh, a revoked session or an invalid token clears the session, sends the user to `/login` and shows "Your session has expired". A network failure or server error during refresh does **not** sign the user out: the auth status becomes `unavailable`, protected pages show "We could not check your session" with a retry button (no redirect to `/login`), and the navbar shows "Reconnect". `/account` (signed-in only) shows the profile from `GET /auth/me` and a sign-out button.
 - `/auth/refresh` and `/auth/logout` send the CSRF header `X-Requested-With: FaunTrail`.
 - Login/register only follow redirects to paths inside the app.
 

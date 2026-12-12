@@ -14,6 +14,9 @@ export const register = ({ name, email, password }) =>
 export const login = ({ email, password }) =>
   api.post('/auth/login', { email, password }, { skipSessionHandling: true }).then(signedIn);
 
+// The signed-in user as the server sees them right now.
+export const getCurrentUser = ({ signal } = {}) => api.get('/auth/me', { signal }).then((d) => d.user);
+
 // Called once on page load to restore a session from the refresh cookie. Resolves to the user, or rejects if there is none.
 export const restoreSession = () => refreshSession().then((data) => { sessionHint.set(); return data.user; });
 

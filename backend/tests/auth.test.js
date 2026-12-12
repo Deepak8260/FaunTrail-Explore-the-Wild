@@ -3,6 +3,7 @@ import { test, before, after, beforeEach, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
+import { getPool } from '../src/database/pool.js';
 import { createApp } from '../src/app.js';
 import { config } from '../src/config/index.js';
 import { setupTestDatabase, resetData, query, closePool } from './helpers/db.js';
@@ -258,6 +259,23 @@ describe('refresh cookie, rotation, logout', () => {
     const reg = await register(app);
     await query("UPDATE refresh_tokens SET expires_at = now() - interval '1 minute'");
     assert.equal((await me(app, reg.body.data.accessToken)).status, 401);
+  });
+
+  test('a database failure during refresh does not clear the refresh cookie, a rejected token does', async (t) => {
+    const cookie = cookieValue(await register(app));
+    t.mock.method(console, 'error', () => {});
+    const pool = getPool();
+    const mocked = t.mock.method(pool, 'connect', async () => { throw new Error('connection terminated'); });
+    const mockedQuery = t.mock.method(pool, 'query', async () => { throw new Error('connection terminated'); });
+    const outage = await request(app).post('/api/v1/auth/refresh').set(CSRF).set('Cookie', cookie);
+    assert.equal(outage.status, 500);
+    assert.equal(cookieOf(outage), undefined, 'cookie left untouched during an outage');
+    mocked.mock.restore();
+    mockedQuery.mock.restore();
+    const ok = await request(app).post('/api/v1/auth/refresh').set(CSRF).set('Cookie', cookie);
+    assert.equal(ok.status, 200, 'the same cookie still works once the database is back');
+    const bad = await request(app).post('/api/v1/auth/refresh').set(CSRF).set('Cookie', 'ft_refresh=bogus');
+    assert.match(cookieOf(bad) ?? '', /ft_refresh=;|Expires=Thu, 01 Jan 1970/i);
   });
 
   test('refresh tokens are stored only as hashes', async () => {

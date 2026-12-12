@@ -20,6 +20,7 @@ export default function AnimalCard({ animal }) {
         </h3>
         <p className="card__scientific"><em>{scientificName}</em></p>
         {shortDescription && <p className="card__text">{shortDescription}</p>}
+        <span className="card__cta" aria-hidden="true">Explore Profile →</span>
       </div>
     </article>
   );
