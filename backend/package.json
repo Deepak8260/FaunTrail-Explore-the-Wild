@@ -7,18 +7,23 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "NODE_ENV=production node src/server.js",
-    "test": "node --test --test-reporter=spec tests/",
+    "test": "node --test --test-concurrency=1 --test-reporter=spec tests/",
     "lint": "eslint src tests",
     "migrate": "node src/database/migrate.js",
     "seed": "node src/database/seed.js",
-    "db:setup": "npm run migrate && npm run seed"
+    "db:setup": "npm run migrate && npm run seed",
+    "admin:create": "node src/database/createAdmin.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   },

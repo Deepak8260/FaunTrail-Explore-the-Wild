@@ -38,9 +38,13 @@ cd frontend && npm run dev    # http://localhost:5173
 | backend | `npm run migrate` | Apply pending migrations |
 | backend | `npm run seed` | Seed categories, animals and images (idempotent) |
 | backend | `npm run db:setup` | migrate + seed |
+| backend | `npm run admin:create` | Create the first admin (see [authentication.md](authentication.md)) |
 | root | `scripts/build-schema.sh` | Regenerate `database/schema.sql` from migrations |
 | root | `scripts/check-schema.sh` | Verify `schema.sql` matches the migrated database |
 | root | `node scripts/generate-placeholder-images.mjs` | Regenerate placeholder SVGs |
+
+## Tests
+`cd backend && npm test` needs the Docker services running. DB-backed tests use a separate `fauntrail_test` database (created automatically); your development data is never touched, and the helper refuses to run against any database not ending in `_test`.
 
 ## Check it works
 ```bash

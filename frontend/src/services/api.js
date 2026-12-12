@@ -4,6 +4,7 @@ import { config } from '../config';
 export const api = axios.create({
   baseURL: config.apiBaseUrl,
   timeout: 15000,
+  withCredentials: true, // sends the HTTP-only refresh cookie to the API
   headers: { 'Content-Type': 'application/json' },
 });
 

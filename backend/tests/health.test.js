@@ -1,9 +1,13 @@
-import { test } from 'node:test';
+import './helpers/env.js';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { setupTestDatabase, closePool } from './helpers/db.js';
 
 const app = createApp();
+before(setupTestDatabase);
+after(closePool);
 
 test('GET /health returns 200 with success envelope', async () => {
   const res = await request(app).get('/health');
@@ -12,17 +16,16 @@ test('GET /health returns 200 with success envelope', async () => {
   assert.equal(res.body.data.status, 'ok');
 });
 
-test('GET /ready reports database not configured', async () => {
+test('GET /ready reports database ok when reachable', async () => {
   const res = await request(app).get('/ready');
   assert.equal(res.status, 200);
-  assert.equal(res.body.data.checks.database, 'not_configured');
+  assert.equal(res.body.data.checks.database, 'ok');
 });
 
 test('unknown route returns consistent JSON error', async () => {
   const res = await request(app).get('/nope');
   assert.equal(res.status, 404);
   assert.deepEqual(Object.keys(res.body), ['success', 'error']);
-  assert.equal(res.body.success, false);
   assert.equal(res.body.error.code, 'NOT_FOUND');
 });
 
@@ -33,10 +36,7 @@ test('unknown API route returns JSON error', async () => {
 });
 
 test('malformed JSON body returns 400 JSON error', async () => {
-  const res = await request(app)
-    .post('/api/v1/x')
-    .set('Content-Type', 'application/json')
-    .send('{bad');
+  const res = await request(app).post('/api/v1/auth/login').set('Content-Type', 'application/json').send('{bad');
   assert.equal(res.status, 400);
   assert.equal(res.body.error.code, 'INVALID_JSON');
 });

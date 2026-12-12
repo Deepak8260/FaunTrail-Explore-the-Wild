@@ -22,6 +22,7 @@ else
   get() { grep "^$1=" .env | cut -d= -f2-; }
   sed -e "s|change-me-local-db-password|$(get POSTGRES_PASSWORD)|" \
       -e "s|change-me-local-access-key|$(get STORAGE_ACCESS_KEY_ID)|" \
-      -e "s|change-me-local-secret-key-min-8|$(get STORAGE_SECRET_ACCESS_KEY)|" backend/.env.example > backend/.env
+      -e "s|change-me-local-secret-key-min-8|$(get STORAGE_SECRET_ACCESS_KEY)|" \
+      -e "s|change-me-jwt-access-secret|$(rand)$(rand)|" backend/.env.example > backend/.env
   echo "Created backend/.env"
 fi
