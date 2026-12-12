@@ -1,0 +1,2 @@
+# Local infrastructure (PostgreSQL, MinIO) is added in Phase 02.
+services: {}

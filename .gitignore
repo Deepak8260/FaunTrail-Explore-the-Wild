@@ -1,0 +1,68 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+
+# Local data volumes
+.data/
+docker-data/
+volumes/
+postgres-data/
+minio-data/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Build prompts (planning material, not part of the app)
+FaunTrail_Phased_Build_Prompts/
+
+# Local AI tooling / agent settings
+.claude/
+CLAUDE.local.md
+
+# Editor and OS extras
+*.swp
+*.swo
+Thumbs.db
+.Spotlight-V100
+.Trashes
+
+# Tooling caches
+.eslintcache
+.vite/
+.cache/
+.npm/
+*.tsbuildinfo
+
+# Secrets and keys (never commit)
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Database dumps and uploaded files
+*.sql.gz
+*.dump
+uploads/
+tmp/
+temp/

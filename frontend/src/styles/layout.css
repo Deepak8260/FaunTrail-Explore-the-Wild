@@ -1,0 +1,12 @@
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.app-main { flex: 1; padding: 2rem 0; }
+
+.site-header { background: var(--color-forest); color: var(--color-white); }
+.site-header .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.brand { font-weight: 700; font-size: 1.4rem; color: var(--color-white); text-decoration: none; }
+.nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.nav a { color: var(--color-white); text-decoration: none; opacity: 0.85; }
+.nav a:hover, .nav a.active { opacity: 1; text-decoration: underline; }
+
+.site-footer { background: var(--color-forest-dark); color: var(--color-sand); padding: 1.25rem 0; font-size: 0.9rem; }
+.placeholder { background: var(--color-white); border-radius: var(--radius); padding: 2rem; }
