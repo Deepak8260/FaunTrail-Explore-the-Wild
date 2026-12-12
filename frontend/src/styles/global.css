@@ -1,21 +1,118 @@
+/* ===== Design tokens ===== */
 :root {
-  --color-forest: #2f4a35;
-  --color-forest-dark: #1f3324;
-  --color-moss: #6b8e4e;
-  --color-sand: #f5f1e8;
-  --color-bark: #5a4632;
-  --color-ink: #1f2a22;
-  --color-muted: #66705f;
-  --color-white: #ffffff;
-  --radius: 8px;
-  --space: 1rem;
+  --forest-950: #14231a;
+  --forest-900: #1b2e21;
+  --forest-800: #24402d;
+  --forest-700: #2f4a35;
+  --forest-600: #3f6148;
+  --moss-500: #5f8a45;
+  --moss-100: #e4eed9;
+  --sand-50: #fbf9f3;
+  --sand-100: #f4efe3;
+  --sand-200: #e8e0cd;
+  --sand-300: #d9cfb6;
+  --bark-700: #5a4632;
+  --amber-600: #b45f1a;
+  --ink: #1f2a22;
+  --muted: #56624f;
+  --white: #ffffff;
+
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-display: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(31, 42, 34, 0.06), 0 6px 18px rgba(31, 42, 34, 0.08);
+  --shadow-lift: 0 2px 4px rgba(31, 42, 34, 0.08), 0 12px 28px rgba(31, 42, 34, 0.14);
   --max-width: 1200px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--color-ink);
+  --gutter: 1rem;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--color-sand); line-height: 1.6; }
-a { color: var(--color-forest); }
-h1, h2, h3 { line-height: 1.2; color: var(--color-forest-dark); }
-.container { max-width: var(--max-width); margin: 0 auto; padding: 0 var(--space); }
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--sand-50);
+}
+img { max-width: 100%; display: block; }
+a { color: var(--forest-600); text-underline-offset: 0.18em; }
+a:hover { color: var(--forest-800); }
+h1, h2, h3 { font-family: var(--font-display); color: var(--forest-900); line-height: 1.15; margin: 0 0 0.5rem; font-weight: 700; }
+h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 1rem; }
+ul, ol { margin: 0; padding: 0; }
+
+:focus-visible { outline: 3px solid var(--amber-600); outline-offset: 3px; border-radius: 4px; }
+
+.container { width: 100%; max-width: var(--max-width); margin: 0 auto; padding: 0 var(--gutter); }
+@media (min-width: 720px) { :root { --gutter: 1.5rem; } }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 0.75rem; top: -4rem; z-index: 100;
+  background: var(--white); color: var(--forest-900); padding: 0.6rem 1rem; border-radius: var(--radius-sm);
+  box-shadow: var(--shadow); font-weight: 600; transition: top 0.15s;
+}
+.skip-link:focus { top: 0.75rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.75rem; padding: 0.55rem 1.25rem; border-radius: 999px; border: 2px solid transparent;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn--primary { background: var(--forest-700); color: var(--white); }
+.btn--primary:hover { background: var(--forest-900); color: var(--white); }
+.btn--light { background: var(--sand-100); color: var(--forest-900); }
+.btn--light:hover { background: var(--white); color: var(--forest-900); }
+.btn--ghost { background: transparent; color: var(--forest-700); border-color: var(--forest-700); }
+.btn--ghost:hover { background: var(--forest-700); color: var(--white); }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* ===== Chips and conservation badges ===== */
+.chip {
+  display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+  background: var(--moss-100); color: var(--forest-800); text-decoration: none; line-height: 1.5;
+}
+.chip--link:hover { background: var(--forest-700); color: var(--white); }
+.badge {
+  display: inline-block; padding: 0.15rem 0.65rem; border-radius: 6px; font-size: 0.78rem; font-weight: 700; line-height: 1.5;
+  border: 1px solid transparent;
+}
+.badge--safe { background: #e3f1dc; color: #1f4d1c; border-color: #bcdcb1; }
+.badge--watch { background: #eef0cf; color: #474e0e; border-color: #d4d89b; }
+.badge--vulnerable { background: #fbeacb; color: #5f4204; border-color: #ecce93; }
+.badge--endangered { background: #fadcc9; color: #7a2f08; border-color: #eeb592; }
+.badge--critical { background: #f6cdcd; color: #7a1414; border-color: #e5a1a1; }
+.badge--unknown { background: #e9e9e4; color: #3e4439; border-color: #cfcfc6; }
+
+/* ===== Loading / empty / error states ===== */
+.state { text-align: center; padding: 3rem 1rem; max-width: 36rem; margin: 1.5rem auto; }
+.state__title { font-size: 1.4rem; }
+.state--loading { display: flex; align-items: center; justify-content: center; gap: 0.75rem; color: var(--muted); }
+.state--error { background: #fdf0ee; border: 1px solid #efc2bb; border-radius: var(--radius); color: #6b1f14; }
+.state--error .state__title { color: #6b1f14; }
+.state--empty { background: var(--sand-100); border: 1px dashed var(--sand-300); border-radius: var(--radius); }
+.state--notfound { padding: 4rem 1rem; }
+.state__code { font-family: var(--font-display); font-size: 5rem; line-height: 1; color: var(--sand-300); margin: 0; }
+.state__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.25rem; }
+.spinner {
+  width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 3px solid var(--sand-300); border-top-color: var(--forest-700);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

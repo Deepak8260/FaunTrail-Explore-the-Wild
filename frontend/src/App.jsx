@@ -17,7 +17,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="explore" element={<ExplorePage />} />
-        <Route path="animals/:id" element={<AnimalDetailPage />} />
+        <Route path="animals/:slug" element={<AnimalDetailPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="favourites" element={<FavouritesPage />} />

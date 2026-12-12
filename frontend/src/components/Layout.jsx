@@ -1,26 +1,25 @@
-import { NavLink, Link, Outlet } from 'react-router-dom';
-import { config } from '../config';
+import { useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import Navbar from './Navbar';
+import Footer from './Footer';
+
+// New page = start at the top (the browser does not do this for client-side navigation).
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
 
 export default function Layout() {
   return (
     <div className="app">
-      <header className="site-header">
-        <div className="container">
-          <Link to="/" className="brand">{config.appName}</Link>
-          <nav className="nav" aria-label="Main">
-            <NavLink to="/" end>Home</NavLink>
-            <NavLink to="/explore">Explore</NavLink>
-            <NavLink to="/observations/new">Submit Sighting</NavLink>
-            <NavLink to="/login">Login</NavLink>
-          </nav>
-        </div>
-      </header>
-      <main className="app-main">
-        <div className="container"><Outlet /></div>
+      <a className="skip-link" href="#main">Skip to main content</a>
+      <ScrollToTop />
+      <Navbar />
+      <main id="main" className="app-main" tabIndex={-1}>
+        <Outlet />
       </main>
-      <footer className="site-footer">
-        <div className="container">© {new Date().getFullYear()} {config.appName} · {config.tagline}</div>
-      </footer>
+      <Footer />
     </div>
   );
 }

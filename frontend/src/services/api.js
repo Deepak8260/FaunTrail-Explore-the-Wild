@@ -8,15 +8,17 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Unwrap the { success, data } envelope and normalise errors to { message, code }.
+// Unwrap the { success, data } envelope and normalise errors to { message, code, status }.
 api.interceptors.response.use(
   (response) => response.data?.data ?? response.data,
   (error) => {
+    if (axios.isCancel(error)) return Promise.reject({ message: 'Request cancelled', code: 'CANCELED' });
     const apiError = error.response?.data?.error;
     return Promise.reject({
-      message: apiError?.message || error.message || 'Network error',
-      code: apiError?.code || 'NETWORK_ERROR',
+      message: apiError?.message || (error.response ? 'Something went wrong' : 'Cannot reach the server. Check your connection and try again.'),
+      code: apiError?.code || (error.response ? 'HTTP_ERROR' : 'NETWORK_ERROR'),
       status: error.response?.status,
+      details: apiError?.details,
     });
   }
 );
