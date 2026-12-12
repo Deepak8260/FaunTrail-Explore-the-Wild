@@ -30,7 +30,10 @@ Authenticated requests send `Authorization: Bearer <accessToken>`. The browser m
 | 403 | `FORBIDDEN` | Signed in but not allowed |
 | 403 | `CSRF_REJECTED` | Missing CSRF header or disallowed Origin |
 | 404 | `NOT_FOUND` | Route does not exist |
+| 404 | `ANIMAL_NOT_FOUND` | No animal with that id or slug |
+| 404 | `FAVOURITE_NOT_FOUND` | Removing a favourite the user does not have |
 | 409 | `EMAIL_TAKEN` | Email already registered |
+| 409 | `ALREADY_FAVOURITED` | Animal is already in the user's favourites |
 | 429 | `RATE_LIMITED` | Too many requests |
 | 503 | `NOT_READY` | Dependency (database) unavailable |
 | 413 | `PAYLOAD_TOO_LARGE` | Body exceeds limit |
@@ -55,5 +58,79 @@ Later phases add `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN` and others.
 
 `user` is `{ id, name, email, role, createdAt }`.
 
-## Feature endpoints
-Defined in their phases: wildlife and favourites (4), uploads and observations (5), admin (5/7).
+## Wildlife endpoints (public, no authentication)
+
+### `GET /api/v1/categories`
+All categories in a stable order (by id: Mammals, Birds, Reptiles, Amphibians, Fish).
+```json
+{ "success": true, "data": { "categories": [
+  { "id": 1, "name": "Mammals", "description": "Warm-blooded vertebrates...", "animalCount": 5 } ] } }
+```
+
+### `GET /api/v1/animals`
+Query parameters (all optional; **unknown parameters are rejected**, and repeating a parameter is rejected):
+
+| Parameter | Rules | Default | Meaning |
+|---|---|---|---|
+| `q` | text, max 100 chars, trimmed. Blank = no filter | none | Case-insensitive partial match on **common name or scientific name**. `%`, `_` and `\` are matched literally |
+| `categoryId` | whole number ≥ 1 | none | Only animals in this category. An id that does not exist returns an empty list |
+| `sort` | `name`, `name_desc` or `newest` | `name` | Ties are always broken by id, so ordering is stable |
+| `page` | whole number 1–100000 | `1` | 1-based page number |
+| `limit` | whole number 1–**50** | `12` | Page size |
+
+Success 200:
+```json
+{ "success": true, "data": {
+  "animals": [ {
+    "id": 1, "commonName": "Bengal Tiger", "scientificName": "Panthera tigris tigris", "slug": "bengal-tiger",
+    "category": { "id": 1, "name": "Mammals" },
+    "conservationStatus": "Endangered",
+    "shortDescription": "The Bengal tiger is the most numerous tiger subspecies... provides camouflage in tall…",
+    "primaryImage": { "id": 1, "url": "http://localhost:9000/fauntrail-assets/animals/bengal-tiger/primary.svg",
+                      "imageType": "illustration", "isPrimary": true, "attribution": "..." }
+  } ],
+  "pagination": { "page": 1, "limit": 12, "total": 15, "totalPages": 2 } } }
+```
+`primaryImage` is `null` if an animal has no primary image. A page past the end returns an empty `animals` array with the real `total`.
+Errors: 400 `VALIDATION_ERROR` (with `details`) for any invalid parameter.
+
+### `GET /api/v1/animals/:id` and `GET /api/v1/animals/slug/:slug`
+`:id` is a whole number ≥ 1. `:slug` is lowercase letters, numbers and single hyphens (max 100). Both return the same body:
+```json
+{ "success": true, "data": { "animal": {
+  "id": 1, "commonName": "Bengal Tiger", "scientificName": "Panthera tigris tigris", "slug": "bengal-tiger",
+  "category": { "id": 1, "name": "Mammals" },
+  "description": "...", "habitat": "...", "geographicDistribution": "...", "diet": "...",
+  "averageLifespan": "10–15 years in the wild", "conservationStatus": "Endangered",
+  "interestingFacts": ["...", "..."],
+  "images": [ { "id": 1, "url": "http://localhost:9000/fauntrail-assets/animals/bengal-tiger/primary.svg",
+                "imageType": "illustration", "isPrimary": true, "attribution": "..." } ],
+  "createdAt": "2026-12-12T00:00:00.000Z", "updatedAt": "2026-12-12T00:00:00.000Z" } } }
+```
+`images` lists the primary image first. Errors: 400 `VALIDATION_ERROR` (malformed id/slug), 404 `ANIMAL_NOT_FOUND`.
+
+### Image URLs
+The database stores only the bucket and object key. The API builds each `url` as `STORAGE_PUBLIC_BASE_URL` + `/` + key (path segments URL-encoded). Locally that is the RustFS bucket; in AWS it will be the CloudFront domain. Only keys under `animals/` ever become URLs; the API never returns bucket names, object keys or credentials, and private `observations/` keys never get a public URL.
+
+## Favourites endpoints (authentication required)
+All three need `Authorization: Bearer <accessToken>`; without it: 401 `UNAUTHORIZED`. The user is always the signed-in user; any `userId` in the URL, query or body is ignored, so one user can never read or change another's favourites.
+
+### `GET /api/v1/favourites`
+All of the user's favourites, newest first (not paginated). 200:
+```json
+{ "success": true, "data": { "favourites": [ { "animal": { ...same shape as an item in GET /animals... }, "createdAt": "2026-12-12T15:52:17.912Z" } ] } }
+```
+
+### `POST /api/v1/favourites/:animalId`
+No body. `:animalId` is a whole number ≥ 1. 201:
+```json
+{ "success": true, "data": { "favourite": { "animalId": 1, "createdAt": "2026-12-12T15:52:17.912Z" } } }
+```
+Errors: 400 `VALIDATION_ERROR`; 404 `ANIMAL_NOT_FOUND`; **409 `ALREADY_FAVOURITED`** if already saved (the database unique constraint is the final safeguard, so simultaneous requests also create exactly one row).
+
+### `DELETE /api/v1/favourites/:animalId`
+200: `{ "success": true, "data": { "animalId": 1, "removed": true } }`
+Errors: 400 `VALIDATION_ERROR`; **404 `FAVOURITE_NOT_FOUND`** if the user does not have this favourite. This is the same for an unknown animal id and for a repeated delete, so the behaviour is consistent. Clients should treat 404 here as "already removed".
+
+## Later phases
+Uploads and observations (5), admin review (5/7).

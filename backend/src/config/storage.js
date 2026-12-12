@@ -39,3 +39,10 @@ export function getStorageConfig() {
   });
   return cached;
 }
+
+// URL building needs only the public base URL, not credentials, so it is parsed separately.
+export function getPublicBaseUrl() {
+  const parsed = z.string().min(1).safeParse(process.env.STORAGE_PUBLIC_BASE_URL);
+  if (!parsed.success) throw new Error('Missing or invalid storage environment variables: STORAGE_PUBLIC_BASE_URL');
+  return parsed.data.replace(/\/+$/, '');
+}

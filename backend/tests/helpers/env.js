@@ -13,3 +13,11 @@ delete process.env.COOKIE_SECURE;
 process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET?.length >= 32 && !/^change-?me/i.test(process.env.JWT_ACCESS_SECRET)
   ? process.env.JWT_ACCESS_SECRET
   : 'test-only-secret-test-only-secret-0123456789';
+
+// Storage values are needed only to build image URLs and DB rows in tests (no uploads happen). Defaults keep CI working without a .env.
+process.env.STORAGE_PROVIDER ??= 'local';
+process.env.STORAGE_ENDPOINT ??= 'http://localhost:9000';
+process.env.STORAGE_BUCKET ??= 'fauntrail-assets';
+process.env.STORAGE_ACCESS_KEY_ID ??= 'test-access-key';
+process.env.STORAGE_SECRET_ACCESS_KEY ??= 'test-secret-key-value';
+process.env.STORAGE_PUBLIC_BASE_URL ??= 'http://localhost:9000/fauntrail-assets';

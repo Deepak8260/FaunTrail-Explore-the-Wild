@@ -10,7 +10,8 @@ const ATTRIBUTION = 'Original FaunTrail placeholder illustration (no third-party
 const IMAGE_FILES = ['primary', 'gallery-1', 'gallery-2'];
 
 // Safe to rerun: rows are upserted and objects are overwritten with identical content.
-export async function seed({ log = console.log } = {}) {
+// uploadImages=false skips object storage (used by API tests); database rows are written either way.
+export async function seed({ log = console.log, uploadImages = true } = {}) {
   const data = JSON.parse(await fs.readFile(path.join(SEEDS_DIR, 'data.json'), 'utf8'));
   const { bucket } = getStorageConfig();
   const client = await getPool().connect();
@@ -53,7 +54,7 @@ export async function seed({ log = console.log } = {}) {
       for (const name of IMAGE_FILES) {
         const body = await fs.readFile(path.join(SEEDS_DIR, 'images', a.slug, `${name}.svg`));
         const key = `animals/${a.slug}/${name}.svg`;
-        await putObject({ key, body, contentType: 'image/svg+xml', cacheControl: 'public, max-age=86400' });
+        if (uploadImages) await putObject({ key, body, contentType: 'image/svg+xml', cacheControl: 'public, max-age=86400' });
         await client.query(
           `INSERT INTO animal_images (animal_id, bucket_name, object_key, image_type, is_primary, attribution)
            VALUES ($1, $2, $3, 'illustration', $4, $5)

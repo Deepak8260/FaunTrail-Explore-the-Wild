@@ -1,5 +1,5 @@
 import { S3Client, PutObjectCommand, ListObjectsV2Command, HeadBucketCommand } from '@aws-sdk/client-s3';
-import { getStorageConfig } from '../config/storage.js';
+import { getStorageConfig, getPublicBaseUrl } from '../config/storage.js';
 
 // One abstraction for local RustFS and Amazon S3: only configuration differs.
 let client;
@@ -44,6 +44,11 @@ export async function checkBucket() {
   return true;
 }
 
-export function publicUrlFor(key) {
-  return `${getStorageConfig().publicBaseUrl}/${key}`;
+const ANIMAL_PREFIX = 'animals/';
+
+// Delivery URL = configured base URL + object key. Nothing but the key is stored in the database.
+// Only the public animal prefix is ever turned into a URL; private keys (observations/...) yield null.
+export function animalImageUrl(key) {
+  if (typeof key !== 'string' || !key.startsWith(ANIMAL_PREFIX) || key.includes('..')) return null;
+  return `${getPublicBaseUrl()}/${key.split('/').map(encodeURIComponent).join('/')}`;
 }
