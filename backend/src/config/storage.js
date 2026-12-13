@@ -4,6 +4,9 @@ import { z } from 'zod';
 const schema = z.object({
   STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
   STORAGE_ENDPOINT: z.string().optional(),
+  // Only when the backend reaches storage by an address the browser cannot use (e.g. http://storage:9000 inside Docker):
+  // presigned links are then built for this browser-reachable address instead.
+  STORAGE_PUBLIC_ENDPOINT: z.string().optional(),
   STORAGE_REGION: z.string().min(1).default('us-east-1'),
   STORAGE_BUCKET: z.string().min(1),
   STORAGE_FORCE_PATH_STYLE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
@@ -32,6 +35,7 @@ export function getStorageConfig() {
   cached = Object.freeze({
     provider: e.STORAGE_PROVIDER,
     endpoint: e.STORAGE_ENDPOINT || undefined,
+    publicEndpoint: e.STORAGE_PUBLIC_ENDPOINT || undefined,
     region: e.STORAGE_REGION,
     bucket: e.STORAGE_BUCKET,
     forcePathStyle: e.STORAGE_FORCE_PATH_STYLE,

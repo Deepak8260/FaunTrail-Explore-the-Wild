@@ -28,6 +28,24 @@ cd backend && npm run dev     # http://localhost:5000
 cd frontend && npm run dev    # http://localhost:5173
 ```
 
+## Two compose files
+| File | Runs | Use |
+|---|---|---|
+| `docker-compose.yml` | PostgreSQL + RustFS (+ one-shot bucket setup) | **Local development.** Backend and frontend run with `npm run dev`. |
+| `docker-compose.aws.yml` | backend + frontend only | **Deployed.** PostgreSQL is RDS and storage is S3 (managed), so they are not containers. |
+
+The images are multi-stage: `backend/Dockerfile` installs production dependencies on Debian, then copies only `node_modules`, `src` and the seed data into a **distroless** Node 20 image (no shell, non-root, about 250 MB). `frontend/Dockerfile` builds the site with Node and ships only the static files on non-root nginx (about 78 MB). The frontend's API address (`VITE_API_BASE_URL`) is baked in at build time.
+
+```bash
+# deployed setup: settings come from an env file that is not in git (default backend/.env.aws, or BACKEND_ENV_FILE)
+export VITE_API_BASE_URL=https://example.com/api/v1
+docker compose -f docker-compose.aws.yml run --rm backend src/database/migrate.js   # once per release
+docker compose -f docker-compose.aws.yml up -d --build
+```
+The env file points at RDS (`DB_HOST`, `DB_SSL=true`) and S3 (`STORAGE_PROVIDER=s3`, no access keys: the EC2 instance role is used). The backend image has no shell, so one-off jobs override the command with a script: `src/database/migrate.js`, `src/database/seed.js` or `src/database/createAdmin.js`. If the backend reaches storage at an address the browser cannot use, set `STORAGE_PUBLIC_ENDPOINT` so signed upload/read links use the browser-reachable one (unset by default).
+
+Verified on a throwaway copy: the two images, run with the AWS compose against separate Postgres and RustFS, passed the browser journeys (46/46, including photo upload) and API security checks (75/75). Real RDS and S3 are not verified; that is Phase 9.
+
 ## Commands
 | Where | Command | Purpose |
 |---|---|---|

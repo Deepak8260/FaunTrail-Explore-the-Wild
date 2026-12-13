@@ -27,6 +27,18 @@ export function getStorageClient() {
   return client;
 }
 
+// Presigning is an offline calculation, so it can use the address the BROWSER will call even when the backend itself
+// reaches storage differently. Same credentials, same signature rules; used only when STORAGE_PUBLIC_ENDPOINT is set.
+let signingClient;
+function getSigningClient() {
+  const c = getStorageConfig();
+  if (!c.publicEndpoint) return getStorageClient();
+  if (!signingClient) {
+    signingClient = new S3Client({ region: c.region, endpoint: c.publicEndpoint, forcePathStyle: c.forcePathStyle, credentials: c.credentials });
+  }
+  return signingClient;
+}
+
 export const ANIMAL_PREFIX = 'animals/';
 export const OBSERVATION_PREFIX = 'observations/user-submissions/';
 
@@ -46,7 +58,7 @@ const bucket = () => getStorageConfig().bucket;
 export async function createPresignedUpload({ key, contentType, sizeBytes, expiresInSeconds }) {
   assertObservationKey(key);
   const url = await getSignedUrl(
-    getStorageClient(),
+    getSigningClient(),
     new PutObjectCommand({ Bucket: bucket(), Key: key, ContentType: contentType, ContentLength: sizeBytes }),
     { expiresIn: expiresInSeconds, signableHeaders: new Set(['content-type', 'content-length']) }
   );
@@ -82,7 +94,7 @@ export async function readFirstBytes(key, count = 16) {
 export async function createPresignedRead({ key, contentType, expiresInSeconds }) {
   assertObservationKey(key);
   const url = await getSignedUrl(
-    getStorageClient(),
+    getSigningClient(),
     new GetObjectCommand({ Bucket: bucket(), Key: key, ResponseContentType: contentType, ResponseContentDisposition: 'inline' }),
     { expiresIn: expiresInSeconds }
   );
