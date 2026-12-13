@@ -127,3 +127,34 @@ progress { accent-color: var(--gold-2); }
 .app--forest .facts__row dt { color: var(--gold-1); }
 .app--forest .fact-list li::before { background: var(--gold-2); }
 .app--forest .prose p { color: #e9ecdf; }
+
+/* ===== Animal profile: sized so the whole photo fits a laptop screen, with calmer type ===== */
+.animal.animal { --photo-max-h: max(18rem, calc(100svh - 24rem)); }
+.page.page { padding-top: 1.25rem; }
+.animal__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1.1rem; }
+.animal__head h1 { margin: 0.4rem 0 0; font-size: clamp(1.9rem, 1.2rem + 1.8vw, 2.75rem); letter-spacing: 0; }
+.animal__scientific { font-size: 1.05rem; margin: 0.1rem 0 0; }
+.animal__actions .fav { margin: 0; }
+.animal__head .btn { min-height: 2.5rem; padding: 0.35rem 1.15rem; font-size: 0.95rem; }
+.breadcrumb { margin-bottom: 0.9rem; font-size: 0.88rem; }
+
+.animal__layout { grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 900px) { .animal__layout { grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 1fr); gap: 2rem; } }
+/* The photo keeps its full 3:2 frame (nothing cropped) and is capped so it never runs below the fold on a laptop. */
+.gallery__main .media--large { width: min(100%, calc(var(--photo-max-h) * 1.5)); aspect-ratio: 3 / 2; }
+.gallery__thumb { width: 4.75rem; border-radius: 8px; }
+@media (min-width: 720px) { .gallery__thumb { width: 5.5rem; } }
+.gallery__caption { font-size: 0.8rem; }
+
+.facts { padding: 1.1rem 1.3rem; }
+.facts h2 { font-size: 1.25rem; margin-bottom: 0.7rem; }
+.facts__list { gap: 0.8rem; }
+.facts__row dt { font-size: 0.72rem; }
+.facts__row dd { font-size: 0.97rem; line-height: 1.5; margin-top: 0.15rem; }
+.facts__hint { font-size: 0.86rem; }
+
+.animal .prose { margin-top: 2rem; }
+.animal .prose h2, .animal ~ .section h2, .section__head h2 { font-size: clamp(1.3rem, 1rem + 0.8vw, 1.65rem); }
+.animal .prose p { font-size: 1rem; line-height: 1.7; }
+.fact-list li { font-size: 0.97rem; padding: 0.7rem 1rem 0.7rem 2.5rem; }
+.fact-list li::before { top: 1.05rem; }

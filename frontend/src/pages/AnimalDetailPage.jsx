@@ -68,10 +68,12 @@ export default function AnimalDetailPage() {
 
       <article className="animal">
         <header className="animal__head">
-          <Link to={`/explore?categoryId=${animal.category.id}`} className="chip chip--link">{animal.category.name}</Link>
-          <h1>{animal.commonName}</h1>
-          <p className="animal__scientific"><em>{animal.scientificName}</em></p>
-          <FavouriteButton animal={animal} />
+          <div className="animal__titles">
+            <Link to={`/explore?categoryId=${animal.category.id}`} className="chip chip--link">{animal.category.name}</Link>
+            <h1>{animal.commonName}</h1>
+            <p className="animal__scientific"><em>{animal.scientificName}</em></p>
+          </div>
+          <div className="animal__actions"><FavouriteButton animal={animal} /></div>
         </header>
 
         <div className="animal__layout">
